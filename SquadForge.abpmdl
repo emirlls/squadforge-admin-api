@@ -1,0 +1,43 @@
+{
+  "folders": {
+    "items": {
+      "src": {},
+      "test": {},
+      "host": {}
+    }
+  },
+  "packages": {
+    "SquadForge.Domain.Shared": {
+      "path": "src/SquadForge.Domain.Shared/SquadForge.Domain.Shared.abppkg",
+      "folder": "src"
+    },
+    "SquadForge.Domain": {
+      "path": "src/SquadForge.Domain/SquadForge.Domain.abppkg",
+      "folder": "src"
+    },
+    "SquadForge.Application.Contracts": {
+      "path": "src/SquadForge.Application.Contracts/SquadForge.Application.Contracts.abppkg",
+      "folder": "src"
+    },
+    "SquadForge.Application": {
+      "path": "src/SquadForge.Application/SquadForge.Application.abppkg",
+      "folder": "src"
+    },
+    "SquadForge.EntityFrameworkCore": {
+      "path": "src/SquadForge.EntityFrameworkCore/SquadForge.EntityFrameworkCore.abppkg",
+      "folder": "src"
+    },
+    "SquadForge.HttpApi": {
+      "path": "src/SquadForge.HttpApi/SquadForge.HttpApi.abppkg",
+      "folder": "src"
+    },
+    "SquadForge.HttpApi.Host": {
+      "path": "host/SquadForge.HttpApi.Host/SquadForge.HttpApi.Host.abppkg",
+      "folder": "host"
+    },
+    "SquadForge.Host.Shared": {
+      "path": "host/SquadForge.Host.Shared/SquadForge.Host.Shared.abppkg",
+      "folder": "host"
+    }
+  }
+}

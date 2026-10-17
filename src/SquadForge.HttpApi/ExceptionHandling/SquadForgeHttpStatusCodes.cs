@@ -1,0 +1,65 @@
+using System.Collections.Generic;
+using System.Linq;
+using System.Net;
+using SquadForge.Constants;
+using Volo.Abp.Reflection;
+
+namespace SquadForge.ExceptionHandling;
+
+/// <summary>
+/// HTTP status of every business error code. ABP answers unmapped business exceptions with 403, which would
+/// hide validation-like errors, so every code defaults to 400 unless it is listed here.
+/// </summary>
+public static class SquadForgeHttpStatusCodes
+{
+    private static readonly IReadOnlyDictionary<string, HttpStatusCode> Overrides = new Dictionary<string, HttpStatusCode>
+    {
+        // The caller is not allowed to act on the resource.
+        [ExceptionCodes.Team.NotMember] = HttpStatusCode.Forbidden,
+        [ExceptionCodes.Team.NotHeadCoach] = HttpStatusCode.Forbidden,
+        [ExceptionCodes.Match.NotParticipantCoach] = HttpStatusCode.Forbidden,
+        [ExceptionCodes.Match.NotParticipantMember] = HttpStatusCode.Forbidden,
+        [ExceptionCodes.Poll.VoterNotAllowed] = HttpStatusCode.Forbidden,
+
+        // Unknown links or files.
+        [ExceptionCodes.TeamInvitation.NotFound] = HttpStatusCode.NotFound,
+        [ExceptionCodes.Match.InvitationNotFound] = HttpStatusCode.NotFound,
+        [ExceptionCodes.Team.MemberNotFound] = HttpStatusCode.NotFound,
+        [ExceptionCodes.TeamLogo.NotFound] = HttpStatusCode.NotFound,
+
+        // Links that existed but can no longer be used.
+        [ExceptionCodes.TeamInvitation.Expired] = HttpStatusCode.Gone,
+        [ExceptionCodes.TeamInvitation.Revoked] = HttpStatusCode.Gone,
+        [ExceptionCodes.TeamInvitation.UsageLimitReached] = HttpStatusCode.Gone,
+        [ExceptionCodes.Match.InvitationExpired] = HttpStatusCode.Gone,
+
+        // Valid request that conflicts with the current state.
+        [ExceptionCodes.Team.AlreadyMember] = HttpStatusCode.Conflict,
+        [ExceptionCodes.Team.SquadIsFull] = HttpStatusCode.Conflict,
+        [ExceptionCodes.Team.ShirtNumberTaken] = HttpStatusCode.Conflict,
+        [ExceptionCodes.Team.HeadCoachCannotLeave] = HttpStatusCode.Conflict,
+        [ExceptionCodes.Team.CannotRemoveHeadCoach] = HttpStatusCode.Conflict,
+        [ExceptionCodes.Team.MemberAlreadyHeadCoach] = HttpStatusCode.Conflict,
+        [ExceptionCodes.Team.CoachedTeamLimitReached] = HttpStatusCode.Conflict,
+        [ExceptionCodes.Team.HasActiveMatches] = HttpStatusCode.Conflict,
+        [ExceptionCodes.Poll.NotOpen] = HttpStatusCode.Conflict,
+        [ExceptionCodes.Poll.VotingPeriodEnded] = HttpStatusCode.Conflict,
+        [ExceptionCodes.Poll.ResultsNotAvailable] = HttpStatusCode.Conflict,
+        [ExceptionCodes.Poll.MatchNotPlayed] = HttpStatusCode.Conflict,
+        [ExceptionCodes.Match.InvalidStatus] = HttpStatusCode.Conflict,
+        [ExceptionCodes.Match.ResultBeforeKickoff] = HttpStatusCode.Conflict,
+        [ExceptionCodes.Match.NoPendingResult] = HttpStatusCode.Conflict,
+        [ExceptionCodes.Match.CannotConfirmOwnResult] = HttpStatusCode.Conflict,
+        [ExceptionCodes.Match.CannotPlayAgainstItself] = HttpStatusCode.Conflict,
+        [ExceptionCodes.Match.SameCoachForBothTeams] = HttpStatusCode.Conflict,
+        [ExceptionCodes.Match.PlayerInBothTeams] = HttpStatusCode.Conflict,
+
+        [ExceptionCodes.TeamLogo.TooLarge] = HttpStatusCode.RequestEntityTooLarge
+    };
+
+    public static IEnumerable<(string Code, HttpStatusCode StatusCode)> GetAll()
+    {
+        return ReflectionHelper.GetPublicConstantsRecursively(typeof(ExceptionCodes))
+            .Select(code => (code, Overrides.GetValueOrDefault(code, HttpStatusCode.BadRequest)));
+    }
+}

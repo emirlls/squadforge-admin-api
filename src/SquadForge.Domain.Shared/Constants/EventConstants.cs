@@ -1,0 +1,22 @@
+namespace SquadForge.Constants;
+
+/// <summary>
+/// Stable distributed event names (RabbitMQ routing keys). Never rename a published event.
+/// </summary>
+public static class EventConstants
+{
+    private const string Prefix = "SquadForge.";
+
+    public const string TeamUpdated = $"{Prefix}Team.Updated";
+    public const string TeamMemberJoined = $"{Prefix}Team.MemberJoined";
+    public const string TeamMemberLeft = $"{Prefix}Team.MemberLeft";
+    public const string LineupChanged = $"{Prefix}Lineup.Changed";
+    public const string PollOpened = $"{Prefix}Poll.Opened";
+    public const string PollBallotSubmitted = $"{Prefix}Poll.BallotSubmitted";
+    public const string PollClosed = $"{Prefix}Poll.Closed";
+    public const string MatchScheduled = $"{Prefix}Match.Scheduled";
+    public const string MatchUpdated = $"{Prefix}Match.Updated";
+    public const string MatchResultProposed = $"{Prefix}Match.ResultProposed";
+    public const string MatchCompleted = $"{Prefix}Match.Completed";
+    public const string MatchCancelled = $"{Prefix}Match.Cancelled";
+}

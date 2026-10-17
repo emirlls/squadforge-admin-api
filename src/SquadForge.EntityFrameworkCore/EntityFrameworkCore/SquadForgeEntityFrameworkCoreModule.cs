@@ -1,0 +1,37 @@
+using Microsoft.Extensions.DependencyInjection;
+using SquadForge.Entities.Lineups;
+using SquadForge.Entities.Matches;
+using SquadForge.Entities.Polls;
+using SquadForge.Entities.TeamInvitations;
+using SquadForge.Entities.Teams;
+using SquadForge.Repositories.Lineups;
+using SquadForge.Repositories.Matches;
+using SquadForge.Repositories.Polls;
+using SquadForge.Repositories.TeamInvitations;
+using SquadForge.Repositories.Teams;
+using Volo.Abp.EntityFrameworkCore;
+using Volo.Abp.Modularity;
+
+namespace SquadForge.EntityFrameworkCore;
+
+[DependsOn(
+    typeof(SquadForgeDomainModule),
+    typeof(AbpEntityFrameworkCoreModule)
+)]
+public class SquadForgeEntityFrameworkCoreModule : AbpModule
+{
+    public override void ConfigureServices(ServiceConfigurationContext context)
+    {
+        context.Services.AddAbpDbContext<SquadForgeDbContext>(options =>
+        {
+            options.AddDefaultRepositories<ISquadForgeDbContext>();
+
+            options.AddRepository<Team, EfCoreTeamRepository>();
+            options.AddRepository<TeamInvitation, EfCoreTeamInvitationRepository>();
+            options.AddRepository<Lineup, EfCoreLineupRepository>();
+            options.AddRepository<Poll, EfCorePollRepository>();
+            options.AddRepository<PollBallot, EfCorePollBallotRepository>();
+            options.AddRepository<Match, EfCoreMatchRepository>();
+        });
+    }
+}
