@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "squadforge-api",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": ["run", "--project", "host/SquadForge.HttpApi.Host", "--launch-profile", "SquadForge.HttpApi.Host"],
+      "port": 44380
+    },
+    {
+      "name": "squadforge-web",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "../squadforge-ui", "run", "dev"],
+      "port": 5173
+    }
+  ]
+}

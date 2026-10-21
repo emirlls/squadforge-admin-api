@@ -1,0 +1,7 @@
+{
+  "modules": {
+    "SquadForge": {
+      "path": "SquadForge.abpmdl"
+    }
+  }
+}

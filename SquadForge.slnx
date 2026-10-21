@@ -1,0 +1,19 @@
+<Solution>
+  <Folder Name="/host/">
+    <Project Path="host/SquadForge.Host.Shared/SquadForge.Host.Shared.csproj" />
+    <Project Path="host/SquadForge.HttpApi.Host/SquadForge.HttpApi.Host.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/SquadForge.Application.Contracts/SquadForge.Application.Contracts.csproj" />
+    <Project Path="src/SquadForge.Application/SquadForge.Application.csproj" />
+    <Project Path="src/SquadForge.Domain.Shared/SquadForge.Domain.Shared.csproj" />
+    <Project Path="src/SquadForge.Domain/SquadForge.Domain.csproj" />
+    <Project Path="src/SquadForge.EntityFrameworkCore/SquadForge.EntityFrameworkCore.csproj" />
+    <Project Path="src/SquadForge.HttpApi/SquadForge.HttpApi.csproj" />
+  </Folder>
+  <Folder Name="/test/">
+    <Project Path="test/SquadForge.TestBase/SquadForge.TestBase.csproj" />
+    <Project Path="test/SquadForge.Domain.Tests/SquadForge.Domain.Tests.csproj" />
+    <Project Path="test/SquadForge.Application.Tests/SquadForge.Application.Tests.csproj" />
+  </Folder>
+</Solution>
