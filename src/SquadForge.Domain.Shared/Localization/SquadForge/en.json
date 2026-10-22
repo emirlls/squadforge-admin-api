@@ -208,6 +208,14 @@
     "Enum:MatchAwardType.MostAmbitious": "Most ambitious player",
     "Enum:MatchAwardType.BestTeamPlayer": "Best team player",
     "Enum:MatchAwardType.FairPlay": "Fair play",
-    "Enum:MatchAwardType.GoalOfTheMatch": "Goal of the match"
+    "Enum:MatchAwardType.GoalOfTheMatch": "Goal of the match",
+
+    "Email:Language": "en",
+    "Email:PasswordReset:Subject": "Reset your SquadForge password",
+    "Email:PasswordReset:Title": "Reset your password",
+    "Email:PasswordReset:Body": "We received a request to reset the password of your SquadForge account. Click the button below to choose a new one.",
+    "Email:PasswordReset:Button": "Choose a new password",
+    "Email:PasswordReset:Validity": "This link is valid for {0} hours and can be used only once.",
+    "Email:PasswordReset:NotYou": "If you did not ask for this, you can ignore this e-mail; your password will not change."
   }
 }

@@ -13,7 +13,8 @@ compose=(docker compose -f "$APP_DIR/compose.yml" --env-file "$APP_DIR/.env")
 umask 077
 install -d -m 700 "$DIR/daily" "$DIR/weekly"
 
-"${compose[@]}" exec -T postgres pg_dump -U squadforge -Fc squadforge > "$DIR/daily/squadforge-$stamp.dump.tmp"
+# exec forwards stdin to the container; keep it from swallowing the input of a script that called us.
+"${compose[@]}" exec -T postgres pg_dump -U squadforge -Fc squadforge < /dev/null > "$DIR/daily/squadforge-$stamp.dump.tmp"
 mv "$DIR/daily/squadforge-$stamp.dump.tmp" "$DIR/daily/squadforge-$stamp.dump"
 tar -C "$APP_DIR/data" -czf "$DIR/daily/blobs-$stamp.tar.gz" blobs
 

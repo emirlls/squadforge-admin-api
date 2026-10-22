@@ -19,6 +19,8 @@ on `127.0.0.1:8080`. PostgreSQL, Redis and RabbitMQ run in Docker without publis
 | `server/app-setup.sh` | nginx, directories, generated secrets, token-signing certificate, origin key + CSR, cron jobs |
 | `server/cloudflare-sync.sh` | weekly: ufw rules and nginx real-IP list from cloudflare.com/ips |
 | `server/backup.sh` | daily 03:30: `pg_dump` + logos into `/opt/squadforge/backups` (7 daily, 4 weekly) |
+| `server/smtp-setup.sh` | interactive SMTP settings (`sudo squadforge-smtp`), restarts the API |
+| `server/rotate-secrets.sh` | new database/Redis/RabbitMQ passwords, passphrase and token-signing certificate, applied to the running stack |
 | `server/nginx/` | site, TLS, proxy and security-header snippets |
 | `docker-compose.prod.yml` | the stack, installed as `/opt/squadforge/compose.yml` |
 | `deploy.sh` | runs from a developer machine: `setup`, `api`, `web`, `all`, `origin-cert FILE`, `status` |
@@ -40,10 +42,13 @@ on `127.0.0.1:8080`. PostgreSQL, Redis and RabbitMQ run in Docker without publis
 - `deploy/deploy.sh` ships the current working trees of both repositories. The API image is tagged with the
   commit; a database dump is taken before the new version starts, and a version that does not become healthy
   is rolled back to the previous tag automatically.
-- E-mail (password reset): fill `SMTP_HOST`, `SMTP_PORT` (587), `SMTP_USERNAME`, `SMTP_PASSWORD` and, if needed,
-  `MAIL_FROM_ADDRESS` in `/opt/squadforge/.env`, then `deploy/deploy.sh api`.
+- E-mail (password reset): `ssh -t -p PORT sfadmin@SERVER "sudo squadforge-smtp"` asks for the SMTP settings
+  (defaults for Resend; the key is not echoed), writes them to `/opt/squadforge/.env` and restarts the API.
 - Logs: `sudo docker compose -f /opt/squadforge/compose.yml --env-file /opt/squadforge/.env logs -f api`;
   nginx logs are in `/var/log/nginx/squadforge-*.log` (paths only, never query strings).
-- The token-signing certificate (`/opt/squadforge/secrets/openiddict.pfx`) expires two years after setup.
-  Delete it and run `deploy/deploy.sh setup` and `deploy/deploy.sh api` a month before; everyone has to log in again.
+- The token-signing certificate (`/opt/squadforge/secrets/openiddict.pfx`) expires two years after it was made.
+  Run `deploy/deploy.sh rotate-secrets` a month before (and whenever a secret may have leaked); everyone has to
+  log in again.
+- Never keep copies of `.env` or the certificate inside a repository folder; `.gitignore` refuses `*.tar.gz` and
+  `.env`, but a password manager is the right place for them.
 - Backups stay on the server's disk. Copy `/opt/squadforge/backups` somewhere else regularly.

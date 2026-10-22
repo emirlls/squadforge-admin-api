@@ -6,6 +6,7 @@
 #   deploy/deploy.sh web                build the web client here and publish it
 #   deploy/deploy.sh all                api, then web (the default)
 #   deploy/deploy.sh origin-cert FILE   install the Cloudflare Origin CA certificate (PEM) and reload nginx
+#   deploy/deploy.sh rotate-secrets     new passwords and signing certificate (everyone signs in again)
 #   deploy/deploy.sh status             containers, health and disk
 #
 # The working tree is shipped as it is (tracked plus untracked, non-ignored files); the image tag and the web
@@ -72,9 +73,10 @@ rm -f "/tmp/squadforge-api-$tag.tar.gz"
 docker build -q -t "squadforge-api:$tag" "$src" >/dev/null
 install -m 644 "$src/deploy/docker-compose.prod.yml" "$app/compose.yml"
 
-# Migrations run on start-up and cannot be undone; keep a dump of the state before them.
-if docker compose -f "$app/compose.yml" --env-file "$app/.env" ps --status running --services 2>/dev/null | grep -qx postgres; then
-  /usr/local/sbin/squadforge-backup
+# Migrations run on start-up and cannot be undone; keep a dump of the state before them. This script arrives
+# on stdin, so nothing it starts may read stdin (docker compose exec would swallow the rest of the script).
+if docker compose -f "$app/compose.yml" --env-file "$app/.env" ps --status running --services 2>/dev/null < /dev/null | grep -qx postgres; then
+  /usr/local/sbin/squadforge-backup < /dev/null
 fi
 
 previous="$(grep '^API_TAG=' "$app/.env" | cut -d= -f2-)"
@@ -153,6 +155,7 @@ case "${1:-all}" in
   web) deploy_web ;;
   all) deploy_api; deploy_web ;;
   origin-cert) deploy_origin_cert "${2:-}" ;;
+  rotate-secrets) remote 'sudo /usr/local/sbin/squadforge-rotate-secrets' ;;
   status) deploy_status ;;
-  *) sed -n '2,13p' "$0" >&2; exit 2 ;;
+  *) sed -n '2,14p' "$0" >&2; exit 2 ;;
 esac
