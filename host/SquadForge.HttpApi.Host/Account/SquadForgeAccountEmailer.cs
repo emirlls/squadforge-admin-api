@@ -18,7 +18,7 @@ using Volo.Abp.UI.Navigation.Urls;
 namespace SquadForge.Account;
 
 /// <summary>
-/// Sends the password-reset mail with the SquadForge template (greeting by user name, how long the link lasts)
+/// Sends the password-reset mail with the SquadForge template (brand header, button, how long the link lasts)
 /// instead of ABP's plain one. The link is the same as ABP's, which the web client's reset page reads.
 /// </summary>
 [Dependency(ReplaceServices = true)]
@@ -64,7 +64,6 @@ public class SquadForgeAccountEmailer : AccountEmailer
         var body = await TemplateRenderer.RenderAsync(SquadForgeEmailTemplates.PasswordReset, new
         {
             link,
-            user_name = user.UserName,
             valid_hours = (int)Math.Round(_resetTokenOptions.TokenLifespan.TotalHours)
         });
 

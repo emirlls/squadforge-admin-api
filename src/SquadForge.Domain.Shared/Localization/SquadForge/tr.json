@@ -211,11 +211,7 @@
     "Enum:MatchAwardType.GoalOfTheMatch": "Maçın golü",
 
     "Email:Language": "tr",
-    "Email:Greeting": "Merhaba {0},",
-    "Email:Footer": "Bu e-posta SquadForge tarafından otomatik olarak gönderildi; lütfen yanıtlama.",
-    "Email:LinkFallback": "Buton çalışmazsa bu bağlantıyı tarayıcına yapıştır:",
     "Email:PasswordReset:Subject": "SquadForge şifreni yenile",
-    "Email:PasswordReset:Preheader": "Yeni şifreni belirlemek için {0} saatin var.",
     "Email:PasswordReset:Title": "Şifreni yenile",
     "Email:PasswordReset:Body": "SquadForge hesabın için bir şifre yenileme talebi aldık. Yeni şifreni belirlemek için aşağıdaki butona tıkla.",
     "Email:PasswordReset:Button": "Yeni şifre belirle",

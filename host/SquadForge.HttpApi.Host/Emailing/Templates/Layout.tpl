@@ -26,12 +26,6 @@
               {{ content }}
             </td>
           </tr>
-          <tr>
-            <td align="center" style="padding:24px 16px 0;font-family:Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:18px;color:#5d6b7e;">
-              {{ L "Email:Footer" }}<br>
-              <a href="https://squadforge.com.tr" style="color:#5d6b7e;text-decoration:underline;">squadforge.com.tr</a>
-            </td>
-          </tr>
         </table>
       </td>
     </tr>
