@@ -197,6 +197,23 @@ public class PollAppService : SquadForgeAppService, IPollAppService
         return await BuildPollDtoAsync(poll, team, cancellationToken);
     }
 
+    /// <summary>The head coach can add squad members to a poll that is still open, e.g. players who joined since.</summary>
+    [Authorize(PollPermissions.Manage)]
+    public async Task<PollDto> AddCandidatesAsync(
+        Guid pollId,
+        PollCandidatesAddDto input,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var (poll, team) = await GetPollWithTeamAsync(pollId, cancellationToken);
+        _pollManager.EnsureCanManage(poll, team, CurrentUser.GetId());
+
+        _pollManager.AddCandidates(poll, team, input.MemberIds);
+        await _pollRepository.UpdateAsync(poll, autoSave: true, cancellationToken);
+
+        return await BuildPollDtoAsync(poll, team, cancellationToken);
+    }
+
     /// <summary>The head coach can close a poll early; otherwise it closes itself at its deadline.</summary>
     [Authorize(PollPermissions.Manage)]
     public async Task<PollResultDto> CloseAsync(Guid pollId, CancellationToken cancellationToken = default)

@@ -36,20 +36,21 @@ public abstract class SquadForgeApplicationTestBase : SquadForgeTestBase<SquadFo
         var team = await AsUserAsync(coach, () =>
             TeamAppService.CreateAsync(new TeamCreateDto(name, null, null, null, "#0A3D91", "#FFFFFF", null)));
 
-        if (players.Length == 0)
-        {
-            return team;
-        }
+        return players.Length == 0 ? team : await JoinTeamAsync(coach, team.Id, players);
+    }
 
+    /// <summary>Players join an existing team through a new invitation link of its coach.</summary>
+    protected async Task<TeamDto> JoinTeamAsync(TestUser coach, Guid teamId, params TestUser[] players)
+    {
         var invitation = await AsUserAsync(coach, () =>
-            InvitationAppService.CreateAsync(team.Id, new TeamInvitationCreateDto(ValidityHours: 24, MaxUses: null)));
+            InvitationAppService.CreateAsync(teamId, new TeamInvitationCreateDto(ValidityHours: 24, MaxUses: null)));
 
         foreach (var player in players)
         {
             await AsUserAsync(player, () => InvitationAppService.AcceptAsync(invitation.Token, new TeamInvitationAcceptDto(null, null)));
         }
 
-        return await AsUserAsync(coach, () => TeamAppService.GetAsync(team.Id));
+        return await AsUserAsync(coach, () => TeamAppService.GetAsync(teamId));
     }
 
     /// <summary>A complete lineup: members fill the formation's slots in squad order, the rest sit on the bench.</summary>

@@ -41,6 +41,12 @@ public interface IPollAppService : IApplicationService
         CancellationToken cancellationToken = default
     );
 
+    Task<PollDto> AddCandidatesAsync(
+        Guid pollId,
+        PollCandidatesAddDto input,
+        CancellationToken cancellationToken = default
+    );
+
     Task<PollResultDto> CloseAsync(Guid pollId, CancellationToken cancellationToken = default);
 
     Task CancelAsync(Guid pollId, CancellationToken cancellationToken = default);

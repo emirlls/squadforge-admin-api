@@ -144,6 +144,15 @@ public class PollManager : DomainService
         poll.ExtendDeadline(newClosesAt);
     }
 
+    /// <summary>Adds squad members to an open poll of their team, e.g. players who joined after it opened.</summary>
+    /// <returns>The members that were actually added; members already in the poll are skipped.</returns>
+    public IReadOnlyList<Guid> AddCandidates(Poll poll, Team team, IReadOnlyCollection<Guid> memberIds)
+    {
+        EnsureBelongsTo(poll, team);
+        EnsureCandidatesBelongTo(team, memberIds);
+        return poll.AddCandidates(memberIds, Clock.Now);
+    }
+
     private async Task ApplySkillRatingsAsync(
         Poll poll,
         IReadOnlyList<PollQuestionOutcome> outcomes,

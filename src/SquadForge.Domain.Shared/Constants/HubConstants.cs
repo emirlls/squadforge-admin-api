@@ -23,6 +23,7 @@ public static class HubConstants
         public const string LineupChanged = nameof(LineupChanged);
         public const string PollOpened = nameof(PollOpened);
         public const string PollBallotSubmitted = nameof(PollBallotSubmitted);
+        public const string PollCandidatesAdded = nameof(PollCandidatesAdded);
         public const string PollClosed = nameof(PollClosed);
         public const string MatchScheduled = nameof(MatchScheduled);
         public const string MatchUpdated = nameof(MatchUpdated);

@@ -76,7 +76,7 @@ public class Poll : FullAuditedAggregateRoot<Guid>, IMultiTenant
         Status = PollStatus.Open;
 
         AddQuestions(model.Questions, guidGenerator);
-        AddCandidates(model.CandidateMemberIds);
+        InitializeCandidates(model.CandidateMemberIds);
 
         AddDistributedEvent(new PollOpenedEto
         {
@@ -176,6 +176,33 @@ public class Poll : FullAuditedAggregateRoot<Guid>, IMultiTenant
         ClosesAt = newClosesAt;
     }
 
+    /// <summary>
+    /// Lets more members be voted for while voting is still open, typically players who joined the team after the
+    /// poll was opened. When voting is restricted to candidates they may vote from now on as well. Members who are
+    /// already candidates are skipped; ballots cast so far stay as they are and can be changed to include them.
+    /// </summary>
+    /// <returns>The members that were actually added.</returns>
+    internal IReadOnlyList<Guid> AddCandidates(IEnumerable<Guid> memberIds, DateTime now)
+    {
+        EnsureAcceptsVotesAt(now);
+
+        var added = memberIds.Distinct().Where(memberId => !IsCandidate(memberId)).ToList();
+        if (added.Count == 0)
+        {
+            return added;
+        }
+
+        _candidates.AddRange(added.Select(memberId => new PollCandidate(Id, memberId)));
+        AddDistributedEvent(new PollCandidatesAddedEto
+        {
+            PollId = Id,
+            TeamId = TeamId,
+            CandidateMemberIds = added
+        });
+
+        return added;
+    }
+
     private void ValidateAnswer(Guid voterMemberId, PollAnswerModel answer)
     {
         var question = GetQuestion(answer.QuestionId);
@@ -247,7 +274,7 @@ public class Poll : FullAuditedAggregateRoot<Guid>, IMultiTenant
         }
     }
 
-    private void AddCandidates(IReadOnlyList<Guid> candidateMemberIds)
+    private void InitializeCandidates(IReadOnlyList<Guid> candidateMemberIds)
     {
         var distinctIds = candidateMemberIds.Distinct().ToList();
         if (distinctIds.Count == 0)
