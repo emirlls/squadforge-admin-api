@@ -102,4 +102,47 @@ public class PollAppServiceTests : SquadForgeApplicationTestBase
 
         exception.Code.ShouldBe(ExceptionCodes.Team.NotHeadCoach);
     }
+
+    [Fact]
+    public async Task A_player_who_joins_while_the_poll_is_open_can_be_added_and_rated()
+    {
+        var (team, _, _, poll) = await OpenPaceAndFinishingPollAsync();
+        var newcomerUser = NewPlayers("yeni", 1).Single();
+        var newcomer = (await JoinTeamAsync(TestUsers.CoachA, team.Id, newcomerUser)).Members.Single(m => m.UserId == newcomerUser.Id);
+        var pace = Question(poll, SkillAttribute.Pace);
+
+        var updated = await AsUserAsync(TestUsers.CoachA, () =>
+            PollAppService.AddCandidatesAsync(poll.Id, new PollCandidatesAddDto([newcomer.Id])));
+        await AsUserAsync(TestUsers.PlayerA1, () => PollAppService.SubmitBallotAsync(poll.Id, new PollBallotSubmitDto(
+            [new PollAnswerDto(pace, newcomer.Id, 7)])));
+        var results = await AsUserAsync(TestUsers.CoachA, () => PollAppService.CloseAsync(poll.Id));
+
+        updated.Candidates.Select(c => c.TeamMemberId).ShouldContain(newcomer.Id);
+        results.Questions.Single(q => q.QuestionId == pace).Candidates
+            .Single(c => c.TeamMemberId == newcomer.Id).AverageScore.ShouldBe(7m);
+    }
+
+    [Fact]
+    public async Task Only_the_head_coach_adds_candidates()
+    {
+        var (_, kerem, _, poll) = await OpenPaceAndFinishingPollAsync();
+
+        var exception = await Should.ThrowAsync<BusinessException>(AsUserAsync(TestUsers.PlayerA1, () =>
+            PollAppService.AddCandidatesAsync(poll.Id, new PollCandidatesAddDto([kerem.Id]))));
+
+        exception.Code.ShouldBe(ExceptionCodes.Team.NotHeadCoach);
+    }
+
+    [Fact]
+    public async Task Members_of_another_team_cannot_be_added()
+    {
+        var (_, _, _, poll) = await OpenPaceAndFinishingPollAsync();
+        var rivals = await CreateTeamAsync(TestUsers.CoachB, "Güney Kartalları", TestUsers.PlayerB1);
+        var outsider = rivals.Members.Single(m => m.UserId == TestUsers.PlayerB1.Id);
+
+        var exception = await Should.ThrowAsync<BusinessException>(AsUserAsync(TestUsers.CoachA, () =>
+            PollAppService.AddCandidatesAsync(poll.Id, new PollCandidatesAddDto([outsider.Id]))));
+
+        exception.Code.ShouldBe(ExceptionCodes.Poll.CandidateNotInTeam);
+    }
 }

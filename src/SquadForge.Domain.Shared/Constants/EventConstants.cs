@@ -13,6 +13,7 @@ public static class EventConstants
     public const string LineupChanged = $"{Prefix}Lineup.Changed";
     public const string PollOpened = $"{Prefix}Poll.Opened";
     public const string PollBallotSubmitted = $"{Prefix}Poll.BallotSubmitted";
+    public const string PollCandidatesAdded = $"{Prefix}Poll.CandidatesAdded";
     public const string PollClosed = $"{Prefix}Poll.Closed";
     public const string MatchScheduled = $"{Prefix}Match.Scheduled";
     public const string MatchUpdated = $"{Prefix}Match.Updated";

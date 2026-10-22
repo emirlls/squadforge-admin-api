@@ -4,6 +4,7 @@ using Shouldly;
 using SquadForge.Constants;
 using SquadForge.Entities.Polls;
 using SquadForge.Enums;
+using SquadForge.Etos.Polls;
 using SquadForge.Models.Polls;
 using Volo.Abp.Guids;
 using Xunit;
@@ -15,6 +16,7 @@ public class PollTests
     private static readonly Guid Voter = Guid.NewGuid();
     private static readonly Guid Candidate1 = Guid.NewGuid();
     private static readonly Guid Candidate2 = Guid.NewGuid();
+    private static readonly Guid Newcomer = Guid.NewGuid();
 
     private static Poll CreateMatchReview(bool restrictToCandidates = false)
     {
@@ -131,5 +133,55 @@ public class PollTests
 
         close.ShouldFailWith(ExceptionCodes.Poll.NotOpen);
         poll.Status.ShouldBe(PollStatus.Closed);
+    }
+
+    [Fact]
+    public void A_member_who_joined_later_can_be_added_and_voted_for()
+    {
+        var poll = CreateMatchReview();
+
+        var added = poll.AddCandidates([Newcomer, Candidate1], TestData.Now);
+
+        added.ShouldBe([Newcomer]);
+        poll.IsCandidate(Newcomer).ShouldBeTrue();
+        poll.GetDistributedEvents().Select(e => e.EventData).OfType<PollCandidatesAddedEto>().ShouldHaveSingleItem()
+            .CandidateMemberIds.ShouldBe([Newcomer]);
+        poll.ValidateBallot(Voter, [new PollAnswerModel(Rating(poll).Id, Newcomer, 7)]);
+    }
+
+    [Fact]
+    public void Adding_members_who_are_already_candidates_changes_nothing()
+    {
+        var poll = CreateMatchReview();
+
+        var added = poll.AddCandidates([Candidate1, Candidate2], TestData.Now);
+
+        added.ShouldBeEmpty();
+        poll.Candidates.Count.ShouldBe(2);
+        poll.GetDistributedEvents().Select(e => e.EventData).OfType<PollCandidatesAddedEto>().ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void An_added_candidate_may_vote_when_voting_is_restricted_to_candidates()
+    {
+        var poll = CreateMatchReview(restrictToCandidates: true);
+
+        poll.AddCandidates([Newcomer], TestData.Now);
+
+        poll.ValidateBallot(Newcomer, [new PollAnswerModel(Rating(poll).Id, Candidate1, 6)]);
+    }
+
+    [Fact]
+    public void Candidates_cannot_be_added_once_voting_is_over()
+    {
+        var poll = CreateMatchReview();
+
+        Action afterDeadline = () => poll.AddCandidates([Newcomer], poll.ClosesAt);
+        afterDeadline.ShouldFailWith(ExceptionCodes.Poll.VotingPeriodEnded);
+
+        poll.Close(TestData.Now, []);
+        Action afterClose = () => poll.AddCandidates([Newcomer], TestData.Now);
+        afterClose.ShouldFailWith(ExceptionCodes.Poll.NotOpen);
+        poll.IsCandidate(Newcomer).ShouldBeFalse();
     }
 }

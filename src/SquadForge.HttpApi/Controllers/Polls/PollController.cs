@@ -75,6 +75,15 @@ public class PollController : SquadForgeController, IPollAppService
         CancellationToken cancellationToken = default)
         => _pollAppService.ExtendDeadlineAsync(pollId, input, cancellationToken);
 
+    /// <summary>Adds squad members to an open poll, e.g. players who joined after it opened. Head coach only.</summary>
+    [HttpPost("polls/{pollId:guid}/candidates")]
+    [Authorize(PollPermissions.Manage)]
+    public Task<PollDto> AddCandidatesAsync(
+        Guid pollId,
+        PollCandidatesAddDto input,
+        CancellationToken cancellationToken = default)
+        => _pollAppService.AddCandidatesAsync(pollId, input, cancellationToken);
+
     /// <summary>Closes the poll now and publishes the results. Head coach only.</summary>
     [HttpPost("polls/{pollId:guid}/close")]
     [Authorize(PollPermissions.Manage)]

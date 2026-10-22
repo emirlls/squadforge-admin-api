@@ -7,10 +7,11 @@ using Volo.Abp.EventBus.Distributed;
 
 namespace SquadForge.Handlers;
 
-/// <summary>Live poll lifecycle and turnout ("8 of 12 voted") for the team.</summary>
+/// <summary>Live poll lifecycle, turnout ("8 of 12 voted") and late candidates for the team.</summary>
 public class PollRealtimeEventHandler :
     IDistributedEventHandler<PollOpenedEto>,
     IDistributedEventHandler<PollBallotSubmittedEto>,
+    IDistributedEventHandler<PollCandidatesAddedEto>,
     IDistributedEventHandler<PollClosedEto>,
     ITransientDependency
 {
@@ -29,6 +30,11 @@ public class PollRealtimeEventHandler :
     public Task HandleEventAsync(PollBallotSubmittedEto eventData)
     {
         return _notifier.NotifyTeamsAsync([eventData.TeamId], HubConstants.Methods.PollBallotSubmitted, eventData);
+    }
+
+    public Task HandleEventAsync(PollCandidatesAddedEto eventData)
+    {
+        return _notifier.NotifyTeamsAsync([eventData.TeamId], HubConstants.Methods.PollCandidatesAdded, eventData);
     }
 
     public Task HandleEventAsync(PollClosedEto eventData)
