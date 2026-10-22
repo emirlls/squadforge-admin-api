@@ -1,7 +1,8 @@
 # Production stack on the server (/opt/squadforge/compose.yml). Secrets come from /opt/squadforge/.env, which
-# deploy/server/app-setup.sh generates. Nothing here is published to the internet: the API listens on the host's
-# loopback interface for nginx, and PostgreSQL, Redis and RabbitMQ are reachable only on the compose network.
-# Docker writes its own iptables rules, so a published port would bypass ufw; that is why there are none.
+# deploy/server/app-setup.sh generates. Nothing here is published to the internet. Ports are published on the
+# host's loopback interface only: the API for nginx, and PostgreSQL, Redis and the RabbitMQ management UI for
+# SSH tunnels (see deploy/SUNUCU-REHBERI.md). Docker writes its own iptables rules, so a port published on all
+# interfaces would bypass ufw; never drop the 127.0.0.1 prefix.
 name: squadforge
 
 services:
@@ -14,6 +15,8 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run app-setup.sh first}
     volumes:
       - postgres-data:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:5432:5432"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U squadforge -d squadforge"]
       interval: 10s
@@ -29,15 +32,18 @@ services:
       REDISCLI_AUTH: ${REDIS_PASSWORD}
     volumes:
       - redis-data:/data
+    ports:
+      - "127.0.0.1:6379:6379"
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 10s
       timeout: 5s
       retries: 10
 
-  # With a default user configured RabbitMQ does not create guest/guest.
+  # With a default user configured RabbitMQ does not create guest/guest. The management image adds the web UI
+  # (15672); only the UI is published, the application port 5672 stays on the compose network.
   rabbitmq:
-    image: rabbitmq:4-alpine
+    image: rabbitmq:4-management-alpine
     restart: unless-stopped
     hostname: rabbitmq
     environment:
@@ -45,6 +51,8 @@ services:
       RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?run app-setup.sh first}
     volumes:
       - rabbitmq-data:/var/lib/rabbitmq
+    ports:
+      - "127.0.0.1:15672:15672"
     healthcheck:
       test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
       interval: 15s
