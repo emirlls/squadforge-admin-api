@@ -208,6 +208,18 @@
     "Enum:MatchAwardType.MostAmbitious": "Takımın en hırslısı",
     "Enum:MatchAwardType.BestTeamPlayer": "En iyi takım oyuncusu",
     "Enum:MatchAwardType.FairPlay": "Centilmenlik (fair play)",
-    "Enum:MatchAwardType.GoalOfTheMatch": "Maçın golü"
+    "Enum:MatchAwardType.GoalOfTheMatch": "Maçın golü",
+
+    "Email:Language": "tr",
+    "Email:Greeting": "Merhaba {0},",
+    "Email:Footer": "Bu e-posta SquadForge tarafından otomatik olarak gönderildi; lütfen yanıtlama.",
+    "Email:LinkFallback": "Buton çalışmazsa bu bağlantıyı tarayıcına yapıştır:",
+    "Email:PasswordReset:Subject": "SquadForge şifreni yenile",
+    "Email:PasswordReset:Preheader": "Yeni şifreni belirlemek için {0} saatin var.",
+    "Email:PasswordReset:Title": "Şifreni yenile",
+    "Email:PasswordReset:Body": "SquadForge hesabın için bir şifre yenileme talebi aldık. Yeni şifreni belirlemek için aşağıdaki butona tıkla.",
+    "Email:PasswordReset:Button": "Yeni şifre belirle",
+    "Email:PasswordReset:Validity": "Bu bağlantı {0} saat geçerlidir ve yalnızca bir kez kullanılabilir.",
+    "Email:PasswordReset:NotYou": "Bu talebi sen yapmadıysan bu e-postayı yok sayabilirsin; şifren değişmeyecek."
   }
 }

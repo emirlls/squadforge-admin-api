@@ -17,6 +17,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.OpenApi;
 using OpenIddict.Server.AspNetCore;
 using OpenIddict.Validation.AspNetCore;
+using SquadForge.Emailing;
 using SquadForge.EntityFrameworkCore;
 using SquadForge.HealthChecks;
 using SquadForge.MultiTenancy;
@@ -41,6 +42,7 @@ using Volo.Abp.EventBus.Distributed;
 using Volo.Abp.EventBus.RabbitMq;
 using Volo.Abp.Identity;
 using Volo.Abp.Identity.AspNetCore;
+using Volo.Abp.VirtualFileSystem;
 using Volo.Abp.Identity.EntityFrameworkCore;
 using Volo.Abp.Localization;
 using Volo.Abp.Modularity;
@@ -356,8 +358,9 @@ public class SquadForgeHttpApiHostModule : AbpModule
     }
 
     /// <summary>
-    /// Password-reset mails link to the web client. SMTP itself is configured through the Abp.Mailing.* settings
-    /// (Settings section / Settings__ environment variables); debug builds log mails instead of sending them.
+    /// Password-reset mails link to the web client and use the templates in Emailing/Templates. SMTP itself is
+    /// configured through the Abp.Mailing.* settings (Settings section / Settings__ environment variables);
+    /// debug builds log mails instead of sending them.
     /// </summary>
     private void ConfigureEmailing(ServiceConfigurationContext context, IConfiguration configuration)
     {
@@ -367,6 +370,12 @@ public class SquadForgeHttpApiHostModule : AbpModule
             app.RootUrl = configuration["SquadForge:Links:ClientAppUrl"];
             app.Urls[AccountUrlNames.PasswordReset] = "reset-password";
         });
+
+        Configure<AbpVirtualFileSystemOptions>(options => options.FileSets.AddEmbedded<SquadForgeHttpApiHostModule>(ApplicationName));
+
+        // A reset link is a password substitute in an inbox; it should not stay valid for ABP's default of a day.
+        Configure<AbpPasswordResetTokenProviderOptions>(options => options.TokenLifespan = TimeSpan.FromHours(2));
+        Configure<MailSendLimitOptions>(configuration.GetSection("SquadForge:Mail"));
 
 #if DEBUG
         context.Services.Replace(ServiceDescriptor.Singleton<IEmailSender, NullEmailSender>());
