@@ -40,3 +40,9 @@ Thumbs.db
 
 ## Use abp install-libs to restore.
 **/wwwroot/libs/*
+
+# Archives and environment files may hold server secrets (passwords, certificates); keep them out of git.
+*.tar.gz
+*.tgz
+.env
+squadforge-secrets*

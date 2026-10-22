@@ -103,6 +103,7 @@ log "Helper scripts"
 install -m 755 "$HERE/cloudflare-sync.sh" /usr/local/sbin/squadforge-cloudflare-sync
 install -m 755 "$HERE/backup.sh" /usr/local/sbin/squadforge-backup
 install -m 755 "$HERE/bootstrap.sh" /usr/local/sbin/squadforge-bootstrap
+install -m 755 "$HERE/rotate-secrets.sh" /usr/local/sbin/squadforge-rotate-secrets
 cat > /etc/cron.d/squadforge <<'EOF'
 # Daily database and logo backup; weekly refresh of Cloudflare's address ranges (firewall + real client IP).
 SHELL=/bin/bash

@@ -6,6 +6,7 @@
 #   deploy/deploy.sh web                build the web client here and publish it
 #   deploy/deploy.sh all                api, then web (the default)
 #   deploy/deploy.sh origin-cert FILE   install the Cloudflare Origin CA certificate (PEM) and reload nginx
+#   deploy/deploy.sh rotate-secrets     new passwords and signing certificate (everyone signs in again)
 #   deploy/deploy.sh status             containers, health and disk
 #
 # The working tree is shipped as it is (tracked plus untracked, non-ignored files); the image tag and the web
@@ -153,6 +154,7 @@ case "${1:-all}" in
   web) deploy_web ;;
   all) deploy_api; deploy_web ;;
   origin-cert) deploy_origin_cert "${2:-}" ;;
+  rotate-secrets) remote 'sudo /usr/local/sbin/squadforge-rotate-secrets' ;;
   status) deploy_status ;;
-  *) sed -n '2,13p' "$0" >&2; exit 2 ;;
+  *) sed -n '2,14p' "$0" >&2; exit 2 ;;
 esac
