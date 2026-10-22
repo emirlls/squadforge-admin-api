@@ -17,4 +17,7 @@ public static class MatchConstants
     public const int DefaultDurationMinutes = 60;
 
     public const int MaxScore = 99;
+
+    /// <summary>Matches not yet completed or cancelled (awaiting an opponent, scheduled, result pending).</summary>
+    public const int MaxActivePerTeam = 20;
 }

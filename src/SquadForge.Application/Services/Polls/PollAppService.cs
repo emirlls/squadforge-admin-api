@@ -77,6 +77,7 @@ public class PollAppService : SquadForgeAppService, IPollAppService
             input.RestrictVotingToCandidates
         );
 
+        await EnsureOpenPollLimitAsync(team.Id, cancellationToken);
         var poll = await _pollManager.CreateSkillAssessmentAsync(team, CurrentUser.GetId(), model);
         await _pollRepository.InsertAsync(poll, autoSave: true, cancellationToken);
 
@@ -103,6 +104,7 @@ public class PollAppService : SquadForgeAppService, IPollAppService
             input.RestrictVotingToCandidates
         );
 
+        await EnsureOpenPollLimitAsync(team.Id, cancellationToken);
         var poll = await _pollManager.CreateMatchReviewAsync(team, match, userId, model);
         await _pollRepository.InsertAsync(poll, autoSave: true, cancellationToken);
 
@@ -259,5 +261,14 @@ public class PollAppService : SquadForgeAppService, IPollAppService
     private Task<Team> GetTeamAsync(Guid teamId, CancellationToken cancellationToken)
     {
         return _teamRepository.GetAsync(teamId, includeDetails: true, cancellationToken);
+    }
+
+    private async Task EnsureOpenPollLimitAsync(Guid teamId, CancellationToken cancellationToken)
+    {
+        var openCount = await _pollRepository.GetCountByTeamAsync(teamId, PollStatus.Open, cancellationToken: cancellationToken);
+        if (openCount >= PollConstants.MaxOpenPerTeam)
+        {
+            throw new BusinessException(ExceptionCodes.Poll.TooManyOpen).WithData("Max", PollConstants.MaxOpenPerTeam);
+        }
     }
 }

@@ -14,18 +14,26 @@ public class Program
 {
     public static async Task<int> Main(string[] args)
     {
-        Log.Logger = new LoggerConfiguration()
+        var logConfiguration = new LoggerConfiguration()
 #if DEBUG
             .MinimumLevel.Debug()
 #else
             .MinimumLevel.Information()
 #endif
             .MinimumLevel.Override("Microsoft", LogEventLevel.Information)
+            // Request lines include query strings, and the SignalR client sends its access token in one.
+            .MinimumLevel.Override("Microsoft.AspNetCore", LogEventLevel.Warning)
             .MinimumLevel.Override("Microsoft.EntityFrameworkCore", LogEventLevel.Warning)
             .Enrich.FromLogContext()
-            .WriteTo.Async(c => c.File("Logs/logs.txt"))
-            .WriteTo.Async(c => c.Console())
-            .CreateLogger();
+            .WriteTo.Async(c => c.Console());
+
+        // In a container Docker collects and rotates the console output; a file would only grow inside the container.
+        if (!string.Equals(Environment.GetEnvironmentVariable("DOTNET_RUNNING_IN_CONTAINER"), "true", StringComparison.OrdinalIgnoreCase))
+        {
+            logConfiguration.WriteTo.Async(c => c.File("Logs/logs.txt", rollingInterval: RollingInterval.Day, retainedFileCountLimit: 14));
+        }
+
+        Log.Logger = logConfiguration.CreateLogger();
 
         try
         {

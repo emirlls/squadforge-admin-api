@@ -126,4 +126,26 @@ public class MatchTests
 
         cancel.ShouldFailWith(ExceptionCodes.Match.InvalidStatus);
     }
+
+    [Fact]
+    public void A_reported_result_must_be_answered_not_cancelled_by_the_other_side()
+    {
+        var match = CreateScheduledMatch();
+        match.ProposeResult(Home, 3, 0, TestData.Now);
+
+        Action cancel = () => match.Cancel(Away, null, TestData.Now);
+
+        cancel.ShouldFailWith(ExceptionCodes.Match.ResultAwaitingResponse);
+    }
+
+    [Fact]
+    public void The_side_that_reported_a_result_can_still_cancel()
+    {
+        var match = CreateScheduledMatch();
+        match.ProposeResult(Home, 3, 0, TestData.Now);
+
+        match.Cancel(Home, "wrong score", TestData.Now);
+
+        match.Status.ShouldBe(MatchStatus.Cancelled);
+    }
 }

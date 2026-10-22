@@ -34,6 +34,7 @@ public static class ExceptionCodes
         public const string UsageLimitReached = $"{InvitationPrefix}004";
         public const string InvalidValidity = $"{InvitationPrefix}005";
         public const string InvalidMaxUses = $"{InvitationPrefix}006";
+        public const string TooManyUsable = $"{InvitationPrefix}007";
     }
 
     public static class Lineup
@@ -47,6 +48,7 @@ public static class ExceptionCodes
         public const string TooManySubstitutes = $"{LineupPrefix}006";
         public const string FormatMismatch = $"{LineupPrefix}007";
         public const string IncompleteLineup = $"{LineupPrefix}008";
+        public const string LimitReached = $"{LineupPrefix}009";
     }
 
     public static class Poll
@@ -76,6 +78,7 @@ public static class ExceptionCodes
         public const string CustomAwardTitleRequired = $"{PollPrefix}022";
         public const string SkillAttributeRequired = $"{PollPrefix}023";
         public const string NotEnoughCandidates = $"{PollPrefix}024";
+        public const string TooManyOpen = $"{PollPrefix}025";
     }
 
     public static class Match
@@ -98,6 +101,8 @@ public static class ExceptionCodes
         public const string InvalidCoordinates = $"{MatchPrefix}015";
         public const string PlayerInBothTeams = $"{MatchPrefix}016";
         public const string InvalidInvitationValidity = $"{MatchPrefix}017";
+        public const string TooManyActive = $"{MatchPrefix}018";
+        public const string ResultAwaitingResponse = $"{MatchPrefix}019";
     }
 
     public static class TeamLogo

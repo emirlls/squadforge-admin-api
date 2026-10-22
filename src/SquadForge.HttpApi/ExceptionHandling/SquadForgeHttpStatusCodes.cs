@@ -53,6 +53,13 @@ public static class SquadForgeHttpStatusCodes
         [ExceptionCodes.Match.CannotPlayAgainstItself] = HttpStatusCode.Conflict,
         [ExceptionCodes.Match.SameCoachForBothTeams] = HttpStatusCode.Conflict,
         [ExceptionCodes.Match.PlayerInBothTeams] = HttpStatusCode.Conflict,
+        [ExceptionCodes.Match.ResultAwaitingResponse] = HttpStatusCode.Conflict,
+
+        // Per-team caps on how much a team can hold at once.
+        [ExceptionCodes.TeamInvitation.TooManyUsable] = HttpStatusCode.Conflict,
+        [ExceptionCodes.Lineup.LimitReached] = HttpStatusCode.Conflict,
+        [ExceptionCodes.Poll.TooManyOpen] = HttpStatusCode.Conflict,
+        [ExceptionCodes.Match.TooManyActive] = HttpStatusCode.Conflict,
 
         [ExceptionCodes.TeamLogo.TooLarge] = HttpStatusCode.RequestEntityTooLarge
     };

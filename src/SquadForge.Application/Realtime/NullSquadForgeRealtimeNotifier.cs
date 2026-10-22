@@ -12,4 +12,6 @@ public class NullSquadForgeRealtimeNotifier : ISquadForgeRealtimeNotifier, ISing
     public Task NotifyTeamsAsync(IReadOnlyCollection<Guid> teamIds, string method, object payload) => Task.CompletedTask;
 
     public Task NotifyUserAsync(Guid userId, string method, object payload) => Task.CompletedTask;
+
+    public Task RemoveUserFromTeamAsync(Guid userId, Guid teamId) => Task.CompletedTask;
 }

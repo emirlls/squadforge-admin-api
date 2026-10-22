@@ -21,6 +21,7 @@
     "SquadForge:TeamInvitation:004": "Davet bağlantısının kullanım hakkı dolmuş.",
     "SquadForge:TeamInvitation:005": "Davetin geçerlilik süresi {Min} ile {Max} saat arasında olmalıdır.",
     "SquadForge:TeamInvitation:006": "Kullanım hakkı 1 ile {Max} arasında olmalıdır.",
+    "SquadForge:TeamInvitation:007": "Bir takımın en fazla {Max} geçerli davet bağlantısı olabilir. Yenisini oluşturmadan önce birini iptal edin.",
 
     "SquadForge:Lineup:001": "'{Code}' dizilişi bulunamadı.",
     "SquadForge:Lineup:002": "{SlotIndex} numaralı mevki bu dizilişte yok.",
@@ -30,6 +31,7 @@
     "SquadForge:Lineup:006": "Kadroda en fazla {Max} yedek oyuncu olabilir.",
     "SquadForge:Lineup:007": "Kadronun oyun formatı ({LineupFormat}) maçın formatıyla ({MatchFormat}) uyuşmuyor.",
     "SquadForge:Lineup:008": "Maç kadrosunu bildirmeden önce ilk kadrodaki tüm mevkiler doldurulmalıdır.",
+    "SquadForge:Lineup:009": "Bir takımın en fazla {Max} dizilişi olabilir. Yenisini oluşturmadan önce birini silin.",
 
     "SquadForge:Poll:001": "Anket açık değil.",
     "SquadForge:Poll:002": "Bu anketin oylama süresi sona erdi.",
@@ -55,6 +57,7 @@
     "SquadForge:Poll:022": "Özel ödüller için bir başlık girilmelidir.",
     "SquadForge:Poll:023": "Yetenek puanlama sorularında bir yetenek seçilmelidir.",
     "SquadForge:Poll:024": "Yalnızca adaylar oy kullanacaksa en az {Min} aday seçilmelidir.",
+    "SquadForge:Poll:025": "Bir takımda aynı anda en fazla {Max} açık anket olabilir. Yenisini başlatmadan önce birini kapatın.",
 
     "SquadForge:Match:001": "Maç davet bağlantısı geçersiz.",
     "SquadForge:Match:002": "Maç davetinin süresi dolmuş.",
@@ -73,6 +76,8 @@
     "SquadForge:Match:015": "Saha konumu (koordinatlar) geçersiz.",
     "SquadForge:Match:016": "Bir oyuncu iki takımın kadrosunda birden yer alamaz.",
     "SquadForge:Match:017": "Maç davetinin geçerlilik süresi {Min} ile {Max} saat arasında olmalıdır.",
+    "SquadForge:Match:018": "Bir takımın en fazla {Max} yaklaşan veya sonuçlanmamış maçı olabilir.",
+    "SquadForge:Match:019": "Rakip teknik direktör bir skor bildirdi. Maçı iptal etmek yerine skoru onaylayın ya da doğru skoru bildirin.",
 
     "SquadForge:TeamLogo:001": "Yüklenen dosya boş.",
     "SquadForge:TeamLogo:002": "Takım görseli en fazla {MaxSizeInMegabytes} MB olabilir.",

@@ -35,10 +35,11 @@ public class TeamRealtimeEventHandler :
 
     public async Task HandleEventAsync(TeamMemberLeftEto eventData)
     {
-        await _notifier.NotifyTeamsAsync([eventData.TeamId], HubConstants.Methods.MemberLeft, eventData);
-
-        // The leaver is no longer in the team group, tell them directly (e.g. "you were released").
+        // Take the leaver out of the team group first so they stop getting its updates, then tell them
+        // directly (e.g. "you were released") and the remaining members through the group.
+        await _notifier.RemoveUserFromTeamAsync(eventData.UserId, eventData.TeamId);
         await _notifier.NotifyUserAsync(eventData.UserId, HubConstants.Methods.MemberLeft, eventData);
+        await _notifier.NotifyTeamsAsync([eventData.TeamId], HubConstants.Methods.MemberLeft, eventData);
     }
 
     public Task HandleEventAsync(LineupChangedEto eventData)

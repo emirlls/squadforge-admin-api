@@ -1,0 +1,110 @@
+# Production stack on the server (/opt/squadforge/compose.yml). Secrets come from /opt/squadforge/.env, which
+# deploy/server/app-setup.sh generates. Nothing here is published to the internet: the API listens on the host's
+# loopback interface for nginx, and PostgreSQL, Redis and RabbitMQ are reachable only on the compose network.
+# Docker writes its own iptables rules, so a published port would bypass ufw; that is why there are none.
+name: squadforge
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: squadforge
+      POSTGRES_USER: squadforge
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run app-setup.sh first}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U squadforge -d squadforge"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # Also holds the ASP.NET data-protection keys, hence the password and the append-only file.
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD:?run app-setup.sh first}", "--appendonly", "yes"]
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD}
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # With a default user configured RabbitMQ does not create guest/guest.
+  rabbitmq:
+    image: rabbitmq:4-alpine
+    restart: unless-stopped
+    hostname: rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: squadforge
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?run app-setup.sh first}
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+
+  api:
+    image: squadforge-api:${API_TAG:-latest}
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      App__SelfUrl: https://api.squadforge.com.tr
+      App__CorsOrigins: https://squadforge.com.tr
+      App__BehindReverseProxy: "true"
+      AuthServer__Authority: https://api.squadforge.com.tr
+      AuthServer__RequireHttpsMetadata: "true"
+      AuthServer__UseDevelopmentCertificate: "false"
+      AuthServer__CertificatePath: /app/certs/openiddict.pfx
+      AuthServer__CertificatePassPhrase: ${OPENIDDICT_CERT_PASSWORD:?run app-setup.sh first}
+      ConnectionStrings__Default: Host=postgres;Port=5432;Database=squadforge;Username=squadforge;Password=${POSTGRES_PASSWORD}
+      Redis__Configuration: redis:6379,password=${REDIS_PASSWORD}
+      RabbitMQ__Connections__Default__HostName: rabbitmq
+      RabbitMQ__Connections__Default__UserName: squadforge
+      RabbitMQ__Connections__Default__Password: ${RABBITMQ_PASSWORD}
+      BlobStoring__Provider: FileSystem
+      BlobStoring__FileSystemPath: /app/blobs
+      StringEncryption__DefaultPassPhrase: ${STRING_ENCRYPTION_PASSPHRASE:?run app-setup.sh first}
+      Seed__AdminEmail: ${ADMIN_EMAIL:-admin@squadforge.com.tr}
+      Seed__AdminPassword: ${ADMIN_PASSWORD:?run app-setup.sh first}
+      SquadForge__Links__ClientAppUrl: https://squadforge.com.tr
+      SquadForge__Links__ApiBaseUrl: https://api.squadforge.com.tr
+      Settings__Abp.Mailing.DefaultFromAddress: ${MAIL_FROM_ADDRESS:-noreply@squadforge.com.tr}
+      Settings__Abp.Mailing.DefaultFromDisplayName: SquadForge
+      Settings__Abp.Mailing.Smtp.Host: ${SMTP_HOST:-}
+      Settings__Abp.Mailing.Smtp.Port: ${SMTP_PORT:-587}
+      Settings__Abp.Mailing.Smtp.UserName: ${SMTP_USERNAME:-}
+      Settings__Abp.Mailing.Smtp.Password: ${SMTP_PASSWORD:-}
+      Settings__Abp.Mailing.Smtp.EnableSsl: "true"
+      Settings__Abp.Mailing.Smtp.UseDefaultCredentials: "false"
+    volumes:
+      - ./secrets/openiddict.pfx:/app/certs/openiddict.pfx:ro
+      - ./data/blobs:/app/blobs
+    ports:
+      - "127.0.0.1:8080:8080"
+    healthcheck:
+      # The runtime image has no curl; bash can speak HTTP over /dev/tcp.
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /health HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3 && head -n 1 <&3 | grep -q ' 200 '"]
+      interval: 30s
+      timeout: 5s
+      start_period: 60s
+      retries: 3
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+volumes:
+  postgres-data:
+  redis-data:
+  rabbitmq-data:

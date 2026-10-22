@@ -57,6 +57,13 @@ public class TeamInvitationAppService : SquadForgeAppService, ITeamInvitationApp
     )
     {
         var team = await _teamRepository.GetAsync(teamId, includeDetails: false, cancellationToken);
+        var usable = await _invitationRepository.GetUsableListAsync(teamId, Clock.Now, cancellationToken);
+        if (usable.Count >= TeamInvitationConstants.MaxUsablePerTeam)
+        {
+            throw new BusinessException(ExceptionCodes.TeamInvitation.TooManyUsable)
+                .WithData("Max", TeamInvitationConstants.MaxUsablePerTeam);
+        }
+
         var invitation = await _invitationManager.CreateAsync(team, CurrentUser.GetId(), input.ValidityHours, input.MaxUses);
 
         await _invitationRepository.InsertAsync(invitation, autoSave: true, cancellationToken);
@@ -89,12 +96,21 @@ public class TeamInvitationAppService : SquadForgeAppService, ITeamInvitationApp
         await _invitationRepository.UpdateAsync(invitation, autoSave: true, cancellationToken);
     }
 
-    /// <summary>Anonymous on purpose: a friend can see which team invited them before signing up.</summary>
+    /// <summary>
+    /// Anonymous on purpose: a friend can see which team invited them before signing up. A link that can no
+    /// longer be used reveals nothing (not found), except to members, who are sent on to their team.
+    /// </summary>
     [AllowAnonymous]
     public async Task<TeamInvitationPreviewDto> GetPreviewAsync(string token, CancellationToken cancellationToken = default)
     {
         var invitation = await FindInvitationAsync(token, cancellationToken);
         var team = await _teamRepository.GetAsync(invitation.TeamId, includeDetails: true, cancellationToken);
+        var isMember = CurrentUser.IsAuthenticated && team.IsMember(CurrentUser.GetId());
+        if (!isMember && !invitation.IsUsableAt(Clock.Now))
+        {
+            throw new BusinessException(ExceptionCodes.TeamInvitation.NotFound);
+        }
+
         var headCoach = team.GetMemberByUserId(team.HeadCoachUserId);
 
         return new TeamInvitationPreviewDto(
@@ -107,7 +123,7 @@ public class TeamInvitationAppService : SquadForgeAppService, ITeamInvitationApp
             headCoach.DisplayName,
             invitation.ExpiresAt,
             invitation.IsUsableAt(Clock.Now),
-            CurrentUser.IsAuthenticated && team.IsMember(CurrentUser.GetId())
+            isMember
         );
     }
 

@@ -21,6 +21,7 @@
     "SquadForge:TeamInvitation:004": "The invitation link has reached its usage limit.",
     "SquadForge:TeamInvitation:005": "The invitation must be valid for {Min} to {Max} hours.",
     "SquadForge:TeamInvitation:006": "Maximum uses must be between 1 and {Max}.",
+    "SquadForge:TeamInvitation:007": "A team can have at most {Max} active invitation links. Revoke one before creating another.",
 
     "SquadForge:Lineup:001": "Formation '{Code}' could not be found.",
     "SquadForge:Lineup:002": "Position slot {SlotIndex} does not exist in this formation.",
@@ -30,6 +31,7 @@
     "SquadForge:Lineup:006": "A lineup can have at most {Max} substitutes.",
     "SquadForge:Lineup:007": "The lineup format ({LineupFormat}) does not match the match format ({MatchFormat}).",
     "SquadForge:Lineup:008": "Every starting position must be filled before submitting the team sheet.",
+    "SquadForge:Lineup:009": "A team can have at most {Max} lineups. Delete one before creating another.",
 
     "SquadForge:Poll:001": "The poll is not open.",
     "SquadForge:Poll:002": "The voting period of this poll has ended.",
@@ -55,6 +57,7 @@
     "SquadForge:Poll:022": "Custom awards need a title.",
     "SquadForge:Poll:023": "Skill rating questions need a skill attribute.",
     "SquadForge:Poll:024": "When only candidates can vote, select at least {Min} candidates.",
+    "SquadForge:Poll:025": "A team can have at most {Max} open polls at a time. Close one before starting another.",
 
     "SquadForge:Match:001": "The match invitation link is invalid.",
     "SquadForge:Match:002": "The match invitation has expired.",
@@ -73,6 +76,8 @@
     "SquadForge:Match:015": "The venue coordinates are invalid.",
     "SquadForge:Match:016": "A player cannot be on both teams' sheets.",
     "SquadForge:Match:017": "The match invitation must be valid for {Min} to {Max} hours.",
+    "SquadForge:Match:018": "A team can have at most {Max} upcoming or unfinished matches.",
+    "SquadForge:Match:019": "The other coach has reported a result. Confirm it or report the correct score instead of cancelling.",
 
     "SquadForge:TeamLogo:001": "The uploaded file is empty.",
     "SquadForge:TeamLogo:002": "The logo cannot be larger than {MaxSizeInMegabytes} MB.",

@@ -53,6 +53,7 @@ public class MatchAppService : SquadForgeAppService, IMatchAppService
     public async Task<MatchDto> CreateAsync(MatchCreateDto input, CancellationToken cancellationToken = default)
     {
         var homeTeam = await _teamRepository.GetAsync(input.TeamId, includeDetails: false, cancellationToken);
+        await EnsureActiveMatchLimitAsync(homeTeam.Id, cancellationToken);
 
         var match = await _matchManager.CreateAsync(
             homeTeam,
@@ -78,6 +79,15 @@ public class MatchAppService : SquadForgeAppService, IMatchAppService
         var userId = CurrentUser.GetId();
         var match = await FindByInvitationTokenAsync(token, cancellationToken);
         var homeTeam = await _teamRepository.GetAsync(match.HomeTeamId, includeDetails: true, cancellationToken);
+
+        // Once accepted or expired, the link stops showing the venue, location and kick-off to anyone outside the two teams.
+        if (!match.IsInvitationUsableAt(Clock.Now)
+            && !homeTeam.IsMember(userId)
+            && !(match.AwayTeamId.HasValue && await _teamRepository.IsMemberAsync(match.AwayTeamId.Value, userId, cancellationToken)))
+        {
+            throw new BusinessException(ExceptionCodes.Match.InvitationNotFound);
+        }
+
         var homeCoach = homeTeam.GetMemberByUserId(homeTeam.HeadCoachUserId);
 
         var eligibleTeams = (await _teamRepository.GetListByMemberUserIdAsync(userId, includeDetails: false, cancellationToken))
@@ -109,6 +119,7 @@ public class MatchAppService : SquadForgeAppService, IMatchAppService
     {
         var match = await FindByInvitationTokenAsync(token, cancellationToken);
         var awayTeam = await _teamRepository.GetAsync(input.TeamId, includeDetails: false, cancellationToken);
+        await EnsureActiveMatchLimitAsync(awayTeam.Id, cancellationToken);
 
         await _matchManager.AcceptInvitationAsync(match, awayTeam, CurrentUser.GetId(), cancellationToken);
 
@@ -288,5 +299,13 @@ public class MatchAppService : SquadForgeAppService, IMatchAppService
     {
         return await _matchRepository.FindByInvitationTokenAsync(token, cancellationToken)
                ?? throw new BusinessException(ExceptionCodes.Match.InvitationNotFound);
+    }
+
+    private async Task EnsureActiveMatchLimitAsync(Guid teamId, CancellationToken cancellationToken)
+    {
+        if (await _matchRepository.GetActiveCountAsync(teamId, cancellationToken) >= MatchConstants.MaxActivePerTeam)
+        {
+            throw new BusinessException(ExceptionCodes.Match.TooManyActive).WithData("Max", MatchConstants.MaxActivePerTeam);
+        }
     }
 }
