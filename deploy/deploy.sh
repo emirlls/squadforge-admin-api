@@ -73,9 +73,10 @@ rm -f "/tmp/squadforge-api-$tag.tar.gz"
 docker build -q -t "squadforge-api:$tag" "$src" >/dev/null
 install -m 644 "$src/deploy/docker-compose.prod.yml" "$app/compose.yml"
 
-# Migrations run on start-up and cannot be undone; keep a dump of the state before them.
-if docker compose -f "$app/compose.yml" --env-file "$app/.env" ps --status running --services 2>/dev/null | grep -qx postgres; then
-  /usr/local/sbin/squadforge-backup
+# Migrations run on start-up and cannot be undone; keep a dump of the state before them. This script arrives
+# on stdin, so nothing it starts may read stdin (docker compose exec would swallow the rest of the script).
+if docker compose -f "$app/compose.yml" --env-file "$app/.env" ps --status running --services 2>/dev/null < /dev/null | grep -qx postgres; then
+  /usr/local/sbin/squadforge-backup < /dev/null
 fi
 
 previous="$(grep '^API_TAG=' "$app/.env" | cut -d= -f2-)"
