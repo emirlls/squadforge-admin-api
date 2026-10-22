@@ -118,6 +118,13 @@ release="$web/releases/$tag"
 rm -rf "$release" && mkdir -p "$release"
 tar -xzf "/tmp/squadforge-web-$tag.tar.gz" -C "$release"
 rm -f "/tmp/squadforge-web-$tag.tar.gz"
+# Tabs opened before this deploy still run an older build and lazily load its page chunks; without them the
+# page fails. Keep the chunks of builds from the last 30 days next to the new ones: names carry a content hash,
+# so they never clash. -p keeps the build time, so carried files still age out.
+for old in "$web"/releases/*/assets; do
+  [ "$old" = "$release/assets" ] && continue
+  find "$old" -type f -mtime -30 -exec cp -p --update=none -t "$release/assets" {} +
+done
 chmod -R a+rX "$release"
 # Swap the symlink in one rename so no request sees a half-published release.
 ln -sfn "$release" "$web/current.new" && mv -T "$web/current.new" "$web/current"
