@@ -17,6 +17,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.OpenApi;
 using OpenIddict.Server.AspNetCore;
 using OpenIddict.Validation.AspNetCore;
+using SquadForge.Account;
 using SquadForge.Emailing;
 using SquadForge.EntityFrameworkCore;
 using SquadForge.HealthChecks;
@@ -345,8 +346,9 @@ public class SquadForgeHttpApiHostModule : AbpModule
     }
 
     /// <summary>
-    /// Invitation links carry their secret token in the URL path. Audit entries are written to the log (there is
-    /// no audit store), so these requests are left out rather than copying working join links into log files.
+    /// Invitation links carry their secret token in the URL path, and the password-reset and e-mail confirmation
+    /// requests carry theirs in the body. Audit entries are written to the log (there is no audit store), so these
+    /// requests are left out rather than copying working links into log files.
     /// </summary>
     private void ConfigureAuditing()
     {
@@ -354,6 +356,9 @@ public class SquadForgeHttpApiHostModule : AbpModule
         {
             options.IgnoredUrls.Add($"/{SquadForgeRemoteServiceConsts.RoutePrefix}/team-invitations");
             options.IgnoredUrls.Add($"/{SquadForgeRemoteServiceConsts.RoutePrefix}/matches/invitations");
+            options.IgnoredUrls.Add("/api/account/verify-password-reset-token");
+            options.IgnoredUrls.Add("/api/account/reset-password");
+            options.IgnoredUrls.Add("/api/account/confirm-email");
         });
     }
 
@@ -369,12 +374,15 @@ public class SquadForgeHttpApiHostModule : AbpModule
             var app = options.Applications[ApplicationName];
             app.RootUrl = configuration["SquadForge:Links:ClientAppUrl"];
             app.Urls[AccountUrlNames.PasswordReset] = "reset-password";
+            app.Urls[SquadForgeAccountEmailer.EmailConfirmationUrlName] = "confirm-email";
         });
 
         Configure<AbpVirtualFileSystemOptions>(options => options.FileSets.AddEmbedded<SquadForgeHttpApiHostModule>(ApplicationName));
 
         // A reset link is a password substitute in an inbox; it should not stay valid for ABP's default of a day.
+        // A confirmation link only proves ownership of the address, so a new user gets a whole day for it.
         Configure<AbpPasswordResetTokenProviderOptions>(options => options.TokenLifespan = TimeSpan.FromHours(2));
+        Configure<AbpEmailConfirmationTokenProviderOptions>(options => options.TokenLifespan = TimeSpan.FromHours(24));
         Configure<MailSendLimitOptions>(configuration.GetSection("SquadForge:Mail"));
 
 #if DEBUG
