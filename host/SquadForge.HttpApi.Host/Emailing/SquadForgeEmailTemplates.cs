@@ -8,6 +8,7 @@ public static class SquadForgeEmailTemplates
 {
     public const string Layout = "SquadForge.Email.Layout";
     public const string PasswordReset = "SquadForge.Email.PasswordReset";
+    public const string EmailConfirmation = "SquadForge.Email.EmailConfirmation";
 }
 
 /// <summary>
@@ -22,7 +23,9 @@ public class SquadForgeEmailTemplateDefinitionProvider : TemplateDefinitionProvi
             new TemplateDefinition(SquadForgeEmailTemplates.Layout, localizationResource: typeof(SquadForgeResource), isLayout: true)
                 .WithVirtualFilePath("/Emailing/Templates/Layout.tpl", isInlineLocalized: true),
             new TemplateDefinition(SquadForgeEmailTemplates.PasswordReset, localizationResource: typeof(SquadForgeResource), layout: SquadForgeEmailTemplates.Layout)
-                .WithVirtualFilePath("/Emailing/Templates/PasswordReset.tpl", isInlineLocalized: true)
+                .WithVirtualFilePath("/Emailing/Templates/PasswordReset.tpl", isInlineLocalized: true),
+            new TemplateDefinition(SquadForgeEmailTemplates.EmailConfirmation, localizationResource: typeof(SquadForgeResource), layout: SquadForgeEmailTemplates.Layout)
+                .WithVirtualFilePath("/Emailing/Templates/EmailConfirmation.tpl", isInlineLocalized: true)
         );
     }
 }

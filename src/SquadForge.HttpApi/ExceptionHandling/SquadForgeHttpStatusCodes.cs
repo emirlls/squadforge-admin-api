@@ -32,6 +32,7 @@ public static class SquadForgeHttpStatusCodes
         [ExceptionCodes.TeamInvitation.Revoked] = HttpStatusCode.Gone,
         [ExceptionCodes.TeamInvitation.UsageLimitReached] = HttpStatusCode.Gone,
         [ExceptionCodes.Match.InvitationExpired] = HttpStatusCode.Gone,
+        [ExceptionCodes.Account.InvalidEmailConfirmationLink] = HttpStatusCode.Gone,
 
         // Valid request that conflicts with the current state.
         [ExceptionCodes.Team.AlreadyMember] = HttpStatusCode.Conflict,

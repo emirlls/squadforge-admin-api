@@ -18,15 +18,22 @@ using Volo.Abp.UI.Navigation.Urls;
 namespace SquadForge.Account;
 
 /// <summary>
-/// Sends the password-reset mail with the SquadForge template (brand header, button, how long the link lasts)
-/// instead of ABP's plain one. The link is the same as ABP's, which the web client's reset page reads.
+/// Sends the account mails with the SquadForge templates (brand header, button, how long the link lasts):
+/// the password reset, replacing ABP's plain one (same link, which the web client's reset page reads), and
+/// the e-mail confirmation, which ABP's open-source module does not have.
 /// </summary>
 [Dependency(ReplaceServices = true)]
-[ExposeServices(typeof(IAccountEmailer), typeof(AccountEmailer))]
+[ExposeServices(typeof(IAccountEmailer), typeof(AccountEmailer), typeof(SquadForgeAccountEmailer))]
 public class SquadForgeAccountEmailer : AccountEmailer
 {
+    /// <summary>AppUrlOptions entry of the web client's confirmation page.</summary>
+    public const string EmailConfirmationUrlName = "SquadForge.EmailConfirmation";
+
+    private const string AppName = "SquadForge";
+
     private readonly IStringLocalizer<SquadForgeResource> _localizer;
     private readonly AbpPasswordResetTokenProviderOptions _resetTokenOptions;
+    private readonly AbpEmailConfirmationTokenProviderOptions _confirmationTokenOptions;
 
     public SquadForgeAccountEmailer(
         IEmailSender emailSender,
@@ -35,11 +42,32 @@ public class SquadForgeAccountEmailer : AccountEmailer
         IAppUrlProvider appUrlProvider,
         ICurrentTenant currentTenant,
         IStringLocalizer<SquadForgeResource> localizer,
-        IOptions<AbpPasswordResetTokenProviderOptions> resetTokenOptions
+        IOptions<AbpPasswordResetTokenProviderOptions> resetTokenOptions,
+        IOptions<AbpEmailConfirmationTokenProviderOptions> confirmationTokenOptions
     ) : base(emailSender, templateRenderer, stringLocalizer, appUrlProvider, currentTenant)
     {
         _localizer = localizer;
         _resetTokenOptions = resetTokenOptions.Value;
+        _confirmationTokenOptions = confirmationTokenOptions.Value;
+    }
+
+    /// <param name="returnUrl">A path of the web client, already checked to be local.</param>
+    public virtual async Task SendEmailConfirmationLinkAsync(IdentityUser user, string token, string? returnUrl)
+    {
+        var url = await AppUrlProvider.GetUrlAsync(AppName, EmailConfirmationUrlName);
+        var link = $"{url}?userId={user.Id}&token={UrlEncoder.Default.Encode(token)}";
+        if (!string.IsNullOrEmpty(returnUrl))
+        {
+            link += "&returnUrl=" + UrlEncoder.Default.Encode(returnUrl);
+        }
+
+        var body = await TemplateRenderer.RenderAsync(SquadForgeEmailTemplates.EmailConfirmation, new
+        {
+            link,
+            valid_hours = (int)Math.Round(_confirmationTokenOptions.TokenLifespan.TotalHours)
+        });
+
+        await EmailSender.SendAsync(user.Email, _localizer["Email:EmailConfirmation:Subject"], body);
     }
 
     public override async Task SendPasswordResetLinkAsync(

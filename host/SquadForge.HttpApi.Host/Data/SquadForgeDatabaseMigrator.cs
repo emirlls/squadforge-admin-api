@@ -1,4 +1,6 @@
+using System;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -7,6 +9,7 @@ using SquadForge.EntityFrameworkCore;
 using Volo.Abp.Data;
 using Volo.Abp.DependencyInjection;
 using Volo.Abp.Identity;
+using Volo.Abp.Uow;
 
 namespace SquadForge.Data;
 
@@ -53,7 +56,27 @@ public class SquadForgeDatabaseMigrator : ITransientDependency
                 .WithProperty(IdentityDataSeedContributor.AdminPasswordPropertyName,
                     _configuration["Seed:AdminPassword"] ?? IdentityDataSeedContributor.AdminPasswordDefaultValue)
         );
+        await ConfirmAdminEmailAsync(scope.ServiceProvider);
 
         _logger.LogInformation("Database is ready.");
+    }
+
+    /// <summary>
+    /// Sign-in requires a confirmed e-mail address, and the seeded admin has no inbox to confirm one from;
+    /// without this a fresh database would lock its only administrator out.
+    /// </summary>
+    private static async Task ConfirmAdminEmailAsync(IServiceProvider services)
+    {
+        using var uow = services.GetRequiredService<IUnitOfWorkManager>().Begin(requiresNew: true);
+        var userManager = services.GetRequiredService<IdentityUserManager>();
+
+        var admin = await userManager.FindByNameAsync(IdentityDataSeedContributor.AdminUserNameDefaultValue);
+        if (admin is { EmailConfirmed: false })
+        {
+            admin.SetEmailConfirmed(true);
+            (await userManager.UpdateAsync(admin)).CheckErrors();
+        }
+
+        await uow.CompleteAsync();
     }
 }

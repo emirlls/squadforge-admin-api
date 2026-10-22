@@ -113,4 +113,10 @@ public static class ExceptionCodes
         public const string UnsupportedFormat = $"{LogoPrefix}003";
         public const string NotFound = $"{LogoPrefix}004";
     }
+
+    public static class Account
+    {
+        private const string AccountPrefix = $"{Prefix}Account:";
+        public const string InvalidEmailConfirmationLink = $"{AccountPrefix}001";
+    }
 }
