@@ -192,14 +192,16 @@ Veritabanına SQL komut satırıyla bağlanır. İçeride işe yarayanlar:
 
 | Komut | Ne yapar |
 | --- | --- |
-| `\dt` | tabloları listeler |
+| `\dt` | kullanıcı, rol, yetki gibi ABP tablolarını listeler (`public` şeması) |
+| `\dt squad_forge.*` | takım, maç, diziliş, anket tablolarını listeler (`squad_forge` şeması) |
 | `\d users` | `users` tablosunun sütunlarını gösterir |
 | `SELECT user_name, email, email_confirmed FROM users;` | kullanıcıları listeler |
-| `SELECT count(*) FROM teams;` | takım sayısını verir |
+| `SELECT count(*) FROM squad_forge.teams;` | takım sayısını verir |
 | `\q` | çıkar |
 
-Tablo adları küçük harf ve alt çizgilidir (`users`, `teams`, `team_members` gibi). Canlı veride `UPDATE` ya da
-`DELETE` yapmadan önce mutlaka yedek al: `sudo squadforge-backup`.
+Tablo adları küçük harf ve alt çizgilidir. SquadForge'un kendi tabloları (`teams`, `team_members`, `matches`
+gibi) `squad_forge` şemasında olduğu için önlerine `squad_forge.` yazılır. Canlı veride `UPDATE` ya da `DELETE`
+yapmadan önce mutlaka yedek al: `sudo squadforge-backup`.
 
 ```bash
 sudo docker exec -it squadforge-redis-1 redis-cli
