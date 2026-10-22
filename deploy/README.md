@@ -2,7 +2,8 @@
 
 One VPS (Ubuntu 24.04) behind Cloudflare. nginx on the host terminates TLS with a Cloudflare Origin CA certificate,
 serves the web client from `/var/www/squadforge/current` and proxies `api.squadforge.com.tr` to the API container
-on `127.0.0.1:8080`. PostgreSQL, Redis and RabbitMQ run in Docker without published ports; team logos live in
+on `127.0.0.1:8080`. PostgreSQL, Redis and the RabbitMQ management UI are published on the host's loopback
+interface only, for SSH tunnels (commands in [SUNUCU-REHBERI.md](SUNUCU-REHBERI.md)); team logos live in
 `/opt/squadforge/data/blobs`. ufw allows SSH and, for ports 80/443, Cloudflare's address ranges only.
 
 | Host | Serves |
