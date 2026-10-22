@@ -7,3 +7,11 @@
 .vs/
 .vscode/
 **/appsettings.secrets.json
+**/node_modules/
+test/
+deploy/
+# Secrets must never end up in an image layer.
+**/*.pfx
+**/*.key
+**/.env
+**/.env.*

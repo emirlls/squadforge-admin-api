@@ -17,7 +17,13 @@ namespace SquadForge.Teams;
 
 public class TeamAppServiceTests : SquadForgeApplicationTestBase
 {
-    private static readonly byte[] PngBytes = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D];
+    // Signature, an IHDR chunk and IEND: the smallest structure the upload accepts (CRCs are not checked).
+    private static readonly byte[] PngBytes =
+    [
+        0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A,
+        0x00, 0x00, 0x00, 0x0D, 0x49, 0x48, 0x44, 0x52, 0, 0, 0, 1, 0, 0, 0, 1, 8, 6, 0, 0, 0, 0, 0, 0, 0,
+        0x00, 0x00, 0x00, 0x00, 0x49, 0x45, 0x4E, 0x44, 0, 0, 0, 0
+    ];
 
     [Fact]
     public async Task The_creator_becomes_head_coach_under_their_profile_name()

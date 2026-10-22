@@ -15,4 +15,7 @@ public interface ISquadForgeRealtimeNotifier
 
     /// <summary>Sends to all connections of a single user.</summary>
     Task NotifyUserAsync(Guid userId, string method, object payload);
+
+    /// <summary>Stops a former member's open connections from receiving the team's updates.</summary>
+    Task RemoveUserFromTeamAsync(Guid userId, Guid teamId);
 }

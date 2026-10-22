@@ -9,24 +9,31 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Cors;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Extensions.DependencyInjection;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using Microsoft.OpenApi;
 using OpenIddict.Server.AspNetCore;
 using OpenIddict.Validation.AspNetCore;
 using SquadForge.EntityFrameworkCore;
+using SquadForge.HealthChecks;
 using SquadForge.MultiTenancy;
 using StackExchange.Redis;
 using Volo.Abp;
 using Volo.Abp.Account;
+using Volo.Abp.Application.Dtos;
+using Volo.Abp.AspNetCore.Auditing;
 using Volo.Abp.AspNetCore.Serilog;
 using Volo.Abp.Autofac;
 using Volo.Abp.BlobStoring;
+using Volo.Abp.BlobStoring.FileSystem;
 using Volo.Abp.BlobStoring.Minio;
 using Volo.Abp.Caching;
 using Volo.Abp.Caching.StackExchangeRedis;
 using Volo.Abp.DistributedLocking;
+using Volo.Abp.Emailing;
 using Volo.Abp.EntityFrameworkCore;
 using Volo.Abp.EntityFrameworkCore.DistributedEvents;
 using Volo.Abp.EntityFrameworkCore.PostgreSql;
@@ -48,6 +55,7 @@ using Volo.Abp.PermissionManagement.OpenIddict;
 using Volo.Abp.SettingManagement.EntityFrameworkCore;
 using Volo.Abp.Swashbuckle;
 using Volo.Abp.Timing;
+using Volo.Abp.UI.Navigation.Urls;
 
 namespace SquadForge;
 
@@ -59,11 +67,12 @@ namespace SquadForge;
     typeof(AbpAspNetCoreSerilogModule),
     typeof(AbpSwashbuckleModule),
     typeof(AbpEntityFrameworkCorePostgreSqlModule),
-    // Infrastructure: Redis (cache + distributed lock), RabbitMQ (distributed events), MinIO (blobs)
+    // Infrastructure: Redis (cache + distributed lock), RabbitMQ (distributed events), MinIO or a directory (blobs)
     typeof(AbpCachingStackExchangeRedisModule),
     typeof(AbpDistributedLockingModule),
     typeof(AbpEventBusRabbitMqModule),
     typeof(AbpBlobStoringMinioModule),
+    typeof(AbpBlobStoringFileSystemModule),
     // Users, registration and token issuing. The SquadForge module itself only relies on ICurrentUser.
     typeof(AbpAccountApplicationModule),
     typeof(AbpAccountHttpApiModule),
@@ -103,7 +112,15 @@ public class SquadForgeHttpApiHostModule : AbpModule
         PreConfigure<OpenIddictServerBuilder>(builder =>
         {
             builder.SetAccessTokenLifetime(TimeSpan.FromHours(1));
-            builder.SetRefreshTokenLifetime(TimeSpan.FromDays(30));
+            // Refresh tokens live in the browser's localStorage; a short window limits what a stolen one is worth.
+            builder.SetRefreshTokenLifetime(TimeSpan.FromDays(14));
+
+            // Behind the reverse proxy the request URL is not the public one; issue tokens for the public address.
+            var authority = configuration["AuthServer:Authority"];
+            if (!string.IsNullOrWhiteSpace(authority))
+            {
+                builder.SetIssuer(new Uri(authority));
+            }
         });
 
         if (!configuration.GetValue("AuthServer:UseDevelopmentCertificate", true))
@@ -134,13 +151,20 @@ public class SquadForgeHttpApiHostModule : AbpModule
             options.Languages.Add(new LanguageInfo("tr", "tr", "Türkçe"));
         });
 
+        // No list endpoint needs more than a page of 100; larger requests are rejected instead of loading thousands of rows.
+        LimitedResultRequestDto.MaxMaxResultCount = 100;
+
         ConfigureDatabase(context);
         ConfigureEventBoxes();
         ConfigureAuthentication(context, configuration);
+        ConfigureForwardedHeaders(context, configuration);
         ConfigureRedis(context, configuration);
         ConfigureBlobStoring(configuration);
         ConfigureSwagger(context);
         ConfigureCors(context, configuration);
+        ConfigureAuditing();
+        ConfigureEmailing(context, configuration);
+        ConfigureHealthChecks(context);
     }
 
     private static void ConfigureDatabase(ServiceConfigurationContext context)
@@ -182,6 +206,28 @@ public class SquadForgeHttpApiHostModule : AbpModule
     }
 
     /// <summary>
+    /// In production TLS ends at the reverse proxy, which talks to the API over plain HTTP. Reading
+    /// X-Forwarded-Proto/For lets the API see the original HTTPS request (OpenIddict refuses plain HTTP when
+    /// RequireHttpsMetadata is on) and the real client address. The API port is published only to the host's
+    /// loopback interface, so the proxy is the only possible sender; it arrives through the Docker bridge,
+    /// whose address is not known in advance, hence no proxy allow-list.
+    /// </summary>
+    private static void ConfigureForwardedHeaders(ServiceConfigurationContext context, IConfiguration configuration)
+    {
+        if (!configuration.GetValue<bool>("App:BehindReverseProxy"))
+        {
+            return;
+        }
+
+        context.Services.Configure<ForwardedHeadersOptions>(options =>
+        {
+            options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+            options.KnownIPNetworks.Clear();
+            options.KnownProxies.Clear();
+        });
+    }
+
+    /// <summary>
     /// One Redis connection serves the distributed cache (ABP reads Redis:Configuration itself),
     /// the distributed lock, the SignalR backplane and the shared data-protection key ring.
     /// </summary>
@@ -210,12 +256,22 @@ public class SquadForgeHttpApiHostModule : AbpModule
             .PersistKeysToStackExchangeRedis(redis, $"{ApplicationName}:DataProtection-Keys");
     }
 
+    /// <summary>
+    /// Team logos. A single server keeps them in a mounted directory (BlobStoring:Provider = FileSystem);
+    /// MinIO serves local development and setups with more than one API instance.
+    /// </summary>
     private void ConfigureBlobStoring(IConfiguration configuration)
     {
         Configure<AbpBlobStoringOptions>(options =>
         {
             options.Containers.ConfigureDefault(container =>
             {
+                if (string.Equals(configuration["BlobStoring:Provider"], "FileSystem", StringComparison.OrdinalIgnoreCase))
+                {
+                    container.UseFileSystem(fileSystem => fileSystem.BasePath = configuration["BlobStoring:FileSystemPath"]!);
+                    return;
+                }
+
                 container.UseMinio(minio =>
                 {
                     minio.EndPoint = configuration["Minio:EndPoint"]!;
@@ -263,6 +319,10 @@ public class SquadForgeHttpApiHostModule : AbpModule
         });
     }
 
+    /// <summary>
+    /// Exact origins only. The client authenticates with a bearer header (SignalR too, with withCredentials off),
+    /// so cookies never need to cross origins and credentials stay disallowed.
+    /// </summary>
     private static void ConfigureCors(ServiceConfigurationContext context, IConfiguration configuration)
     {
         context.Services.AddCors(options =>
@@ -276,12 +336,50 @@ public class SquadForgeHttpApiHostModule : AbpModule
                             .Select(origin => origin.Trim().RemovePostFix("/"))
                             .ToArray() ?? [])
                     .WithAbpExposedHeaders()
-                    .SetIsOriginAllowedToAllowWildcardSubdomains()
                     .AllowAnyHeader()
-                    .AllowAnyMethod()
-                    .AllowCredentials();
+                    .AllowAnyMethod();
             });
         });
+    }
+
+    /// <summary>
+    /// Invitation links carry their secret token in the URL path. Audit entries are written to the log (there is
+    /// no audit store), so these requests are left out rather than copying working join links into log files.
+    /// </summary>
+    private void ConfigureAuditing()
+    {
+        Configure<AbpAspNetCoreAuditingOptions>(options =>
+        {
+            options.IgnoredUrls.Add($"/{SquadForgeRemoteServiceConsts.RoutePrefix}/team-invitations");
+            options.IgnoredUrls.Add($"/{SquadForgeRemoteServiceConsts.RoutePrefix}/matches/invitations");
+        });
+    }
+
+    /// <summary>
+    /// Password-reset mails link to the web client. SMTP itself is configured through the Abp.Mailing.* settings
+    /// (Settings section / Settings__ environment variables); debug builds log mails instead of sending them.
+    /// </summary>
+    private void ConfigureEmailing(ServiceConfigurationContext context, IConfiguration configuration)
+    {
+        Configure<AppUrlOptions>(options =>
+        {
+            var app = options.Applications[ApplicationName];
+            app.RootUrl = configuration["SquadForge:Links:ClientAppUrl"];
+            app.Urls[AccountUrlNames.PasswordReset] = "reset-password";
+        });
+
+#if DEBUG
+        context.Services.Replace(ServiceDescriptor.Singleton<IEmailSender, NullEmailSender>());
+#endif
+    }
+
+    /// <summary><c>/health</c> for the container health check and uptime monitoring: database and Redis.</summary>
+    private static void ConfigureHealthChecks(ServiceConfigurationContext context)
+    {
+        context.Services
+            .AddHealthChecks()
+            .AddCheck<DatabaseHealthCheck>("database")
+            .AddCheck<RedisHealthCheck>("redis");
     }
 
     public override void OnApplicationInitialization(ApplicationInitializationContext context)
@@ -289,6 +387,11 @@ public class SquadForgeHttpApiHostModule : AbpModule
         var app = context.GetApplicationBuilder();
         var env = context.GetEnvironment();
         var configuration = context.GetConfiguration();
+
+        if (configuration.GetValue<bool>("App:BehindReverseProxy"))
+        {
+            app.UseForwardedHeaders();
+        }
 
         if (env.IsDevelopment())
         {
@@ -311,16 +414,20 @@ public class SquadForgeHttpApiHostModule : AbpModule
         app.UseUnitOfWork();
         app.UseAuthorization();
 
-        app.UseSwagger();
-        app.UseAbpSwaggerUI(options =>
+        // The API reference is a development aid; production does not advertise its surface.
+        if (env.IsDevelopment())
         {
-            options.SwaggerEndpoint("/swagger/v1/swagger.json", "SquadForge API");
-            options.OAuthClientId(configuration[AuthConstants.SwaggerClientIdKey] ?? AuthConstants.DefaultSwaggerClientId);
-            options.OAuthScopes(AuthConstants.Scope, "offline_access");
-        });
+            app.UseSwagger();
+            app.UseAbpSwaggerUI(options =>
+            {
+                options.SwaggerEndpoint("/swagger/v1/swagger.json", "SquadForge API");
+                options.OAuthClientId(configuration[AuthConstants.SwaggerClientIdKey] ?? AuthConstants.DefaultSwaggerClientId);
+                options.OAuthScopes(AuthConstants.Scope, "offline_access");
+            });
+        }
 
         app.UseAuditing();
         app.UseAbpSerilogEnrichers();
-        app.UseConfiguredEndpoints();
+        app.UseConfiguredEndpoints(endpoints => endpoints.MapHealthChecks("/health"));
     }
 }

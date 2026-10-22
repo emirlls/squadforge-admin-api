@@ -2,3 +2,5 @@
 *.cs text eol=crlf
 *.sh text eol=lf
 **/wwwroot/libs/** linguist-vendored
+# Everything under deploy/ runs or is read on Linux.
+deploy/** text eol=lf

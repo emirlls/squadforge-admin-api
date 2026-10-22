@@ -1,6 +1,7 @@
 using Localization.Resources.AbpUi;
 using Microsoft.Extensions.DependencyInjection;
 using SquadForge.ExceptionHandling;
+using SquadForge.Hubs;
 using SquadForge.Localization;
 using Volo.Abp.AspNetCore.ExceptionHandling;
 using Volo.Abp.AspNetCore.Mvc;
@@ -40,6 +41,14 @@ public class SquadForgeHttpApiModule : AbpModule
             {
                 options.Map(code, statusCode);
             }
+        });
+
+        // A connection is authorized once, when it opens. Closing it when the access token expires makes the client
+        // reconnect with a fresh token, so revoked access and changed team memberships apply within an hour.
+        Configure<AbpSignalROptions>(options =>
+        {
+            options.Hubs.AddOrUpdate<SquadForgeHub>(hub =>
+                hub.ConfigureActions.Add(dispatcher => dispatcher.CloseOnAuthenticationExpiration = true));
         });
     }
 }

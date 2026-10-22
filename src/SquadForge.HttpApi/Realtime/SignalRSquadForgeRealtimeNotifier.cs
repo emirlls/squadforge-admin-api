@@ -18,10 +18,12 @@ namespace SquadForge.Realtime;
 public class SignalRSquadForgeRealtimeNotifier : ISquadForgeRealtimeNotifier, ITransientDependency
 {
     private readonly IHubContext<SquadForgeHub> _hubContext;
+    private readonly HubConnectionRegistry _connectionRegistry;
 
-    public SignalRSquadForgeRealtimeNotifier(IHubContext<SquadForgeHub> hubContext)
+    public SignalRSquadForgeRealtimeNotifier(IHubContext<SquadForgeHub> hubContext, HubConnectionRegistry connectionRegistry)
     {
         _hubContext = hubContext;
+        _connectionRegistry = connectionRegistry;
     }
 
     public Task NotifyTeamsAsync(IReadOnlyCollection<Guid> teamIds, string method, object payload)
@@ -38,5 +40,14 @@ public class SignalRSquadForgeRealtimeNotifier : ISquadForgeRealtimeNotifier, IT
     public Task NotifyUserAsync(Guid userId, string method, object payload)
     {
         return _hubContext.Clients.User(userId.ToString()).SendAsync(method, payload);
+    }
+
+    public async Task RemoveUserFromTeamAsync(Guid userId, Guid teamId)
+    {
+        var group = HubConstants.Groups.Team(teamId);
+        foreach (var connectionId in _connectionRegistry.GetConnectionIds(userId))
+        {
+            await _hubContext.Groups.RemoveFromGroupAsync(connectionId, group);
+        }
     }
 }

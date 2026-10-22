@@ -1,0 +1,49 @@
+# Production deployment
+
+One VPS (Ubuntu 24.04) behind Cloudflare. nginx on the host terminates TLS with a Cloudflare Origin CA certificate,
+serves the web client from `/var/www/squadforge/current` and proxies `api.squadforge.com.tr` to the API container
+on `127.0.0.1:8080`. PostgreSQL, Redis and RabbitMQ run in Docker without published ports; team logos live in
+`/opt/squadforge/data/blobs`. ufw allows SSH and, for ports 80/443, Cloudflare's address ranges only.
+
+| Host | Serves |
+| --- | --- |
+| `squadforge.com.tr` | web client (`squadforge-ui`, static) |
+| `www.squadforge.com.tr` | redirect to the apex |
+| `api.squadforge.com.tr` | REST API, `/connect/token`, SignalR, `/health` |
+
+## Files
+
+| Path | Purpose |
+| --- | --- |
+| `server/bootstrap.sh` | base hardening of a fresh server: updates, swap, admin user, SSH lockdown, ufw, fail2ban, unattended upgrades, Docker |
+| `server/app-setup.sh` | nginx, directories, generated secrets, token-signing certificate, origin key + CSR, cron jobs |
+| `server/cloudflare-sync.sh` | weekly: ufw rules and nginx real-IP list from cloudflare.com/ips |
+| `server/backup.sh` | daily 03:30: `pg_dump` + logos into `/opt/squadforge/backups` (7 daily, 4 weekly) |
+| `server/nginx/` | site, TLS, proxy and security-header snippets |
+| `docker-compose.prod.yml` | the stack, installed as `/opt/squadforge/compose.yml` |
+| `deploy.sh` | runs from a developer machine: `setup`, `api`, `web`, `all`, `origin-cert FILE`, `status` |
+
+## First installation
+
+1. `ssh -p PORT root@SERVER 'bash -s -- base' < deploy/server/bootstrap.sh`, check that the admin user can log in,
+   then `ssh -p PORT sfadmin@SERVER 'sudo bash -s -- lockdown' < deploy/server/bootstrap.sh`.
+2. `deploy/deploy.sh setup`. It prints the certificate request (`/etc/ssl/squadforge/origin.csr`).
+3. Cloudflare → SSL/TLS → Origin Server → Create Certificate → "Use my private key and CSR", paste the CSR,
+   hostnames `squadforge.com.tr` and `*.squadforge.com.tr`. Save the certificate as a `.pem` file and run
+   `deploy/deploy.sh origin-cert FILE`. Then set SSL/TLS mode to **Full (strict)**.
+4. `deploy/deploy.sh all`.
+5. Log in as `admin` with `ADMIN_PASSWORD` from `/opt/squadforge/.env` (`sudo grep ADMIN_PASSWORD ...`) and change
+   the password and e-mail address right away.
+
+## Everyday use
+
+- `deploy/deploy.sh` ships the current working trees of both repositories. The API image is tagged with the
+  commit; a database dump is taken before the new version starts, and a version that does not become healthy
+  is rolled back to the previous tag automatically.
+- E-mail (password reset): fill `SMTP_HOST`, `SMTP_PORT` (587), `SMTP_USERNAME`, `SMTP_PASSWORD` and, if needed,
+  `MAIL_FROM_ADDRESS` in `/opt/squadforge/.env`, then `deploy/deploy.sh api`.
+- Logs: `sudo docker compose -f /opt/squadforge/compose.yml --env-file /opt/squadforge/.env logs -f api`;
+  nginx logs are in `/var/log/nginx/squadforge-*.log` (paths only, never query strings).
+- The token-signing certificate (`/opt/squadforge/secrets/openiddict.pfx`) expires two years after setup.
+  Delete it and run `deploy/deploy.sh setup` and `deploy/deploy.sh api` a month before; everyone has to log in again.
+- Backups stay on the server's disk. Copy `/opt/squadforge/backups` somewhere else regularly.

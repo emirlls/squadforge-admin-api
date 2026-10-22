@@ -77,6 +77,12 @@ public class LineupAppService : SquadForgeAppService, ILineupAppService
     public async Task<LineupDto> CreateAsync(Guid teamId, LineupCreateDto input, CancellationToken cancellationToken = default)
     {
         var team = await GetTeamAsync(teamId, cancellationToken);
+        var existing = await _lineupRepository.GetListByTeamAsync(teamId, cancellationToken: cancellationToken);
+        if (existing.Count >= LineupConstants.MaxPerTeam)
+        {
+            throw new BusinessException(ExceptionCodes.Lineup.LimitReached).WithData("Max", LineupConstants.MaxPerTeam);
+        }
+
         var lineup = _lineupManager.Create(team, CurrentUser.GetId(), input.Name, input.FormationCode);
 
         await _lineupRepository.InsertAsync(lineup, autoSave: true, cancellationToken);

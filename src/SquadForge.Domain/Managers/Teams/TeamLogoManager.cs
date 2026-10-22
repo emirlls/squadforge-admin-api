@@ -13,7 +13,8 @@ using Volo.Abp.Uow;
 namespace SquadForge.Managers.Teams;
 
 /// <summary>
-/// Stores team logos in the blob container (MinIO). Every upload gets a new blob name, so clients and CDNs
+/// Stores team logos in the blob container, without the image's embedded metadata (camera, GPS). Every upload
+/// gets a new blob name, so clients and CDNs
 /// never serve a stale image; the previous file is removed only after the database change is committed.
 /// </summary>
 public class TeamLogoManager : DomainService
@@ -22,16 +23,19 @@ public class TeamLogoManager : DomainService
 
     private readonly IBlobContainer<TeamLogoContainer> _logoContainer;
     private readonly IImageFileInspector _imageFileInspector;
+    private readonly IImageMetadataStripper _metadataStripper;
     private readonly IUnitOfWorkManager _unitOfWorkManager;
 
     public TeamLogoManager(
         IBlobContainer<TeamLogoContainer> logoContainer,
         IImageFileInspector imageFileInspector,
+        IImageMetadataStripper metadataStripper,
         IUnitOfWorkManager unitOfWorkManager
     )
     {
         _logoContainer = logoContainer;
         _imageFileInspector = imageFileInspector;
+        _metadataStripper = metadataStripper;
         _unitOfWorkManager = unitOfWorkManager;
     }
 
@@ -45,6 +49,8 @@ public class TeamLogoManager : DomainService
 
         var image = _imageFileInspector.Inspect(bytes)
                     ?? throw new BusinessException(ExceptionCodes.TeamLogo.UnsupportedFormat);
+        bytes = _metadataStripper.Strip(bytes, image)
+                ?? throw new BusinessException(ExceptionCodes.TeamLogo.UnsupportedFormat);
 
         var blobName = $"{team.Id:N}/{GuidGenerator.Create():N}{image.Extension}";
         await _logoContainer.SaveAsync(blobName, bytes, overrideExisting: true, cancellationToken);

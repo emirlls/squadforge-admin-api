@@ -99,6 +99,13 @@ public class EfCoreMatchRepository : EfCoreRepository<ISquadForgeDbContext, Matc
                 GetCancellationToken(cancellationToken));
     }
 
+    public async Task<int> GetActiveCountAsync(Guid teamId, CancellationToken cancellationToken = default)
+    {
+        return await (await GetQueryableAsync())
+            .CountAsync(m => (m.HomeTeamId == teamId || m.AwayTeamId == teamId) && ActiveStatuses.Contains(m.Status),
+                GetCancellationToken(cancellationToken));
+    }
+
     private static IQueryable<Match> ApplyFilter(IQueryable<Match> query, Guid teamId, MatchStatus? status)
     {
         query = query.Where(m => m.HomeTeamId == teamId || m.AwayTeamId == teamId);

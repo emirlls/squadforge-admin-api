@@ -48,4 +48,10 @@ public interface IMatchRepository : IRepository<Match, Guid>
         Guid teamId,
         CancellationToken cancellationToken = default
     );
+
+    /// <summary>Matches of the team that are neither completed nor cancelled.</summary>
+    Task<int> GetActiveCountAsync(
+        Guid teamId,
+        CancellationToken cancellationToken = default
+    );
 }

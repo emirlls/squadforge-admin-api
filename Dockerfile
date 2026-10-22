@@ -22,4 +22,6 @@ WORKDIR /app
 COPY --from=build /app/publish .
 ENV ASPNETCORE_URLS=http://+:8080
 EXPOSE 8080
+# The image's built-in unprivileged user; the app only writes to the console, Redis and the database.
+USER $APP_UID
 ENTRYPOINT ["dotnet", "SquadForge.HttpApi.Host.dll"]

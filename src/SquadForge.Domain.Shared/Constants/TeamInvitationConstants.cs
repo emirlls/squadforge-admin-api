@@ -7,4 +7,5 @@ public static class TeamInvitationConstants
     public const int DefaultValidityHours = 168;
     public const int MaxValidityHours = 720;
     public const int MaxUsesLimit = 100;
+    public const int MaxUsablePerTeam = 20;
 }

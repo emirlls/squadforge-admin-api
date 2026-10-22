@@ -271,10 +271,20 @@ public class Match : FullAuditedAggregateRoot<Guid>, IMultiTenant
         Complete(now);
     }
 
+    /// <summary>
+    /// Either coach can call the match off until a result is reported. While a result is pending only the side
+    /// that reported it can cancel (withdrawing its report); the other side has to confirm it or report its own
+    /// score, so a reported defeat cannot be made to disappear.
+    /// </summary>
     public void Cancel(Guid byTeamId, string? reason, DateTime now)
     {
         EnsureIsParticipant(byTeamId);
         EnsureStatus(MatchStatus.AwaitingOpponent, MatchStatus.Scheduled, MatchStatus.ResultPending);
+
+        if (Status == MatchStatus.ResultPending && ResultProposedByTeamId != byTeamId)
+        {
+            throw new BusinessException(ExceptionCodes.Match.ResultAwaitingResponse);
+        }
 
         Status = MatchStatus.Cancelled;
         CancelledAt = now;
