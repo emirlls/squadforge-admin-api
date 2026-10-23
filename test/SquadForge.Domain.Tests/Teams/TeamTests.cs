@@ -121,7 +121,7 @@ public class TeamTests
     {
         var team = TestData.CreateTeam();
 
-        Action update = () => team.UpdateProfile("Kuzey Yıldızları", "KYS", null, null, "blue", null);
+        Action update = () => team.UpdateProfile("Kuzey Yıldızları", "KYS", null, null, "blue", null, null);
 
         update.ShouldFailWith(ExceptionCodes.Team.InvalidColor);
     }

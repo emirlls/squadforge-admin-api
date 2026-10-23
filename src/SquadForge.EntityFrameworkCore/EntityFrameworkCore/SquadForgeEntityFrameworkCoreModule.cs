@@ -1,15 +1,19 @@
 using Microsoft.Extensions.DependencyInjection;
 using SquadForge.Entities.AttendancePolls;
+using SquadForge.Entities.Board;
 using SquadForge.Entities.Lineups;
 using SquadForge.Entities.Matches;
+using SquadForge.Entities.PlayerProfiles;
 using SquadForge.Entities.Polls;
 using SquadForge.Entities.ProfilePhotos;
 using SquadForge.Entities.ScorePredictions;
 using SquadForge.Entities.TeamInvitations;
 using SquadForge.Entities.Teams;
 using SquadForge.Repositories.AttendancePolls;
+using SquadForge.Repositories.Board;
 using SquadForge.Repositories.Lineups;
 using SquadForge.Repositories.Matches;
+using SquadForge.Repositories.PlayerProfiles;
 using SquadForge.Repositories.Polls;
 using SquadForge.Repositories.ProfilePhotos;
 using SquadForge.Repositories.ScorePredictions;
@@ -42,6 +46,9 @@ public class SquadForgeEntityFrameworkCoreModule : AbpModule
             options.AddRepository<AttendanceResponse, EfCoreAttendanceResponseRepository>();
             options.AddRepository<ScorePrediction, EfCoreScorePredictionRepository>();
             options.AddRepository<ProfilePhoto, EfCoreProfilePhotoRepository>();
+            options.AddRepository<PlayerProfile, EfCorePlayerProfileRepository>();
+            options.AddRepository<BoardListing, EfCoreBoardListingRepository>();
+            options.AddRepository<BoardApplication, EfCoreBoardApplicationRepository>();
         });
     }
 }

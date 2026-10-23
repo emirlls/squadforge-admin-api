@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
+using SquadForge.Cities;
 using SquadForge.Constants;
 using SquadForge.Enums;
 using SquadForge.Etos.Teams;
@@ -26,6 +27,10 @@ public class Team : FullAuditedAggregateRoot<Guid>, IMultiTenant
     public string? ShortName { get; private set; }
     public string? Description { get; private set; }
     public string? HomeGround { get; private set; }
+
+    /// <summary>Province plate code (see <see cref="CityCatalog"/>); the open board shows the team's listings there.</summary>
+    public int? CityCode { get; private set; }
+
     public string? PrimaryColor { get; private set; }
     public string? SecondaryColor { get; private set; }
     public string? LogoBlobName { get; private set; }
@@ -67,13 +72,15 @@ public class Team : FullAuditedAggregateRoot<Guid>, IMultiTenant
         string? description,
         string? homeGround,
         string? primaryColor,
-        string? secondaryColor
+        string? secondaryColor,
+        int? cityCode
     )
     {
         SetName(name);
         ShortName = Check.Length(shortName.TrimToNull()?.ToUpperInvariant(), nameof(shortName), TeamConstants.ShortNameMaxLength);
         Description = Check.Length(description.TrimToNull(), nameof(description), TeamConstants.DescriptionMaxLength);
         HomeGround = Check.Length(homeGround.TrimToNull(), nameof(homeGround), TeamConstants.HomeGroundMaxLength);
+        CityCode = CityCodeCheck.EnsureKnown(cityCode);
         PrimaryColor = NormalizeColor(primaryColor);
         SecondaryColor = NormalizeColor(secondaryColor);
         AddTeamUpdatedEvent();

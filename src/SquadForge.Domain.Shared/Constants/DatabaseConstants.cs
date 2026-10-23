@@ -27,5 +27,8 @@ public static class DatabaseConstants
         public const string AttendanceResponses = "attendance_responses";
         public const string ScorePredictions = "score_predictions";
         public const string ProfilePhotos = "profile_photos";
+        public const string PlayerProfiles = "player_profiles";
+        public const string BoardListings = "board_listings";
+        public const string BoardApplications = "board_applications";
     }
 }

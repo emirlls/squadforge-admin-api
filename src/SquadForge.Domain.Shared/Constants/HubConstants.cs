@@ -35,5 +35,7 @@ public static class HubConstants
         public const string AttendanceResponded = nameof(AttendanceResponded);
         public const string ScorePredictionSubmitted = nameof(ScorePredictionSubmitted);
         public const string ScorePredictionsSettled = nameof(ScorePredictionsSettled);
+        public const string BoardApplicationSubmitted = nameof(BoardApplicationSubmitted);
+        public const string BoardApplicationDecided = nameof(BoardApplicationDecided);
     }
 }

@@ -13,5 +13,6 @@ public record TeamSummaryDto(
     string? LogoUrl,
     int MemberCount,
     Guid HeadCoachUserId,
-    TeamRole? MyRole
+    TeamRole? MyRole,
+    int? CityCode
 );

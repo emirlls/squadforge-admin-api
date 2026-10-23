@@ -17,4 +17,5 @@ public static class PermissionTypes
     public const string Cancel = nameof(Cancel);
     public const string Respond = nameof(Respond);
     public const string Predict = nameof(Predict);
+    public const string Apply = nameof(Apply);
 }

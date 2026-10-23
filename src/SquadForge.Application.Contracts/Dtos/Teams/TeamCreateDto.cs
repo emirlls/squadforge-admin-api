@@ -8,5 +8,6 @@ public record TeamCreateDto(
     string? HomeGround,
     string? PrimaryColor,
     string? SecondaryColor,
-    string? DisplayName
+    string? DisplayName,
+    int? CityCode = null
 ) : ITeamProfileDto;

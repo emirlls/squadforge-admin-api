@@ -100,6 +100,16 @@
     "SquadForge:ProfilePhoto:004": "Yalnızca PNG, JPEG ve WEBP görseller desteklenir.",
     "SquadForge:ProfilePhoto:005": "Kullanıcının profil fotoğrafı yok.",
 
+    "SquadForge:City:001": "Seçilen şehir bulunamadı.",
+    "SquadForge:Board:001": "İlan açmak için önce takım ayarlarından takımın şehrini seçin.",
+    "SquadForge:Board:002": "Bu ilan kapandı.",
+    "SquadForge:Board:003": "Kendi takımınızın ilanına başvuramazsınız.",
+    "SquadForge:Board:004": "Maç zamanı ileri bir tarih olmalı ve en fazla {MaxDays} gün sonrası seçilebilir.",
+    "SquadForge:Board:005": "Bir takımın aynı anda en fazla {Max} açık ilanı olabilir.",
+    "SquadForge:Board:006": "İlanları görmek için şehrinizi seçip açık ilanları görmeyi açın.",
+    "SquadForge:Board:007": "Açık ilanları görmek için bir şehir seçmelisiniz.",
+    "SquadForge:Board:008": "Teknik direktör bu başvuru hakkında karar verdi; artık değiştirilemez.",
+
     "Setting:SquadForge.Team.MaxSquadSize": "Maksimum kadro büyüklüğü",
     "Setting:SquadForge.Team.MaxCoachedTeamsPerUser": "Bir kullanıcının teknik direktörü olabileceği en fazla takım sayısı",
     "Setting:SquadForge.TeamInvitation.DefaultValidityHours": "Takım davet bağlantılarının varsayılan geçerlilik süresi (saat)",
@@ -166,6 +176,11 @@
     "Permission:SquadForge.FeatureSettings": "Özellik ayarları",
     "Permission:SquadForge.FeatureSettings.Default": "Özellik ayarlarını görüntüleme (yönetici)",
     "Permission:SquadForge.FeatureSettings.Update": "Özellikleri açıp kapatma (yönetici)",
+
+    "Permission:SquadForge.Board": "İlan panosu",
+    "Permission:SquadForge.Board.Default": "İlan panosunu ve kendi başvurularını görüntüleme",
+    "Permission:SquadForge.Board.Apply": "İlanlara başvurma",
+    "Permission:SquadForge.Board.Manage": "Takım ilanı açma, kapatma ve başvuruları değerlendirme",
 
     "Enum:PlayerPosition.Goalkeeper": "Kaleci",
     "Enum:PlayerPosition.RightBack": "Sağ bek",
@@ -237,6 +252,10 @@
     "Enum:PredictionResult.Missed": "Bilemedi",
     "Enum:PredictionResult.CorrectOutcome": "Sonucu bildi",
     "Enum:PredictionResult.ExactScore": "Skoru bildi",
+
+    "Enum:BoardApplicationStatus.Pending": "Değerlendiriliyor",
+    "Enum:BoardApplicationStatus.Accepted": "Kabul edildi",
+    "Enum:BoardApplicationStatus.Rejected": "Reddedildi",
 
     "Enum:PollQuestionType.SkillRating": "Yetenek puanı",
     "Enum:PollQuestionType.Award": "Ödül",

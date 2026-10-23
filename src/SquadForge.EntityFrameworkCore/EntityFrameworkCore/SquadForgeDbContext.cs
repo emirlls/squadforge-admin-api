@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using SquadForge.Entities.AttendancePolls;
+using SquadForge.Entities.Board;
+using SquadForge.Entities.PlayerProfiles;
 using SquadForge.Entities.Lineups;
 using SquadForge.Entities.Matches;
 using SquadForge.Entities.Polls;
@@ -25,6 +27,9 @@ public class SquadForgeDbContext : AbpDbContext<SquadForgeDbContext>, ISquadForg
     public DbSet<AttendanceResponse> AttendanceResponses { get; set; } = default!;
     public DbSet<ScorePrediction> ScorePredictions { get; set; } = default!;
     public DbSet<ProfilePhoto> ProfilePhotos { get; set; } = default!;
+    public DbSet<PlayerProfile> PlayerProfiles { get; set; } = default!;
+    public DbSet<BoardListing> BoardListings { get; set; } = default!;
+    public DbSet<BoardApplication> BoardApplications { get; set; } = default!;
 
     public SquadForgeDbContext(DbContextOptions<SquadForgeDbContext> options)
         : base(options)

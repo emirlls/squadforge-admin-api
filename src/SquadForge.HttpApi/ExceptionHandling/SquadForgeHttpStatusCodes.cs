@@ -62,6 +62,11 @@ public static class SquadForgeHttpStatusCodes
         [ExceptionCodes.ScorePrediction.NotOpenYet] = HttpStatusCode.Conflict,
         [ExceptionCodes.ScorePrediction.Closed] = HttpStatusCode.Conflict,
         [ExceptionCodes.ProfilePhoto.Disabled] = HttpStatusCode.Conflict,
+        [ExceptionCodes.Board.TeamCityRequired] = HttpStatusCode.Conflict,
+        [ExceptionCodes.Board.ListingClosed] = HttpStatusCode.Conflict,
+        [ExceptionCodes.Board.OwnTeamListing] = HttpStatusCode.Conflict,
+        [ExceptionCodes.Board.FeedNotEnabled] = HttpStatusCode.Conflict,
+        [ExceptionCodes.Board.ApplicationDecided] = HttpStatusCode.Conflict,
 
         // Per-team caps on how much a team can hold at once.
         [ExceptionCodes.TeamInvitation.TooManyUsable] = HttpStatusCode.Conflict,
@@ -69,6 +74,7 @@ public static class SquadForgeHttpStatusCodes
         [ExceptionCodes.Poll.TooManyOpen] = HttpStatusCode.Conflict,
         [ExceptionCodes.Match.TooManyActive] = HttpStatusCode.Conflict,
         [ExceptionCodes.AttendancePoll.TooManyUpcoming] = HttpStatusCode.Conflict,
+        [ExceptionCodes.Board.TooManyOpen] = HttpStatusCode.Conflict,
 
         [ExceptionCodes.TeamLogo.TooLarge] = HttpStatusCode.RequestEntityTooLarge,
         [ExceptionCodes.ProfilePhoto.TooLarge] = HttpStatusCode.RequestEntityTooLarge
