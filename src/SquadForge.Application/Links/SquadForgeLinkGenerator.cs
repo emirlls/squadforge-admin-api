@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using Microsoft.Extensions.Options;
+using SquadForge.Entities.ProfilePhotos;
 using SquadForge.Entities.Teams;
 using Volo.Abp.DependencyInjection;
 
@@ -27,8 +28,16 @@ public class SquadForgeLinkGenerator : ISquadForgeLinkGenerator, ITransientDepen
         }
 
         var version = Path.GetFileNameWithoutExtension(team.LogoBlobName);
-        return $"{_options.ApiBaseUrl.TrimEnd('/')}/{SquadForgeRemoteServiceConsts.RoutePrefix}/teams/{team.Id}/logo?v={version}";
+        return $"{GetApiUrl()}/teams/{team.Id}/logo?v={version}";
     }
+
+    public string GetProfilePhotoUrl(ProfilePhoto photo)
+    {
+        var version = Path.GetFileNameWithoutExtension(photo.BlobName);
+        return $"{GetApiUrl()}/users/{photo.UserId}/photo?v={version}";
+    }
+
+    private string GetApiUrl() => $"{_options.ApiBaseUrl.TrimEnd('/')}/{SquadForgeRemoteServiceConsts.RoutePrefix}";
 
     private string BuildClientLink(string pathTemplate, string token)
     {

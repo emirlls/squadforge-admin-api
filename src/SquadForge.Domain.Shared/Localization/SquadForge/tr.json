@@ -84,12 +84,30 @@
     "SquadForge:TeamLogo:003": "Yalnızca PNG, JPEG ve WEBP görseller desteklenir.",
     "SquadForge:TeamLogo:004": "Takımın görseli yok.",
 
+    "SquadForge:AttendancePoll:001": "Başlangıç zamanı ileri bir tarih olmalı ve en fazla {MaxDays} gün sonrası seçilebilir.",
+    "SquadForge:AttendancePoll:002": "Ankete eklenen tüm oyuncular takımın üyesi olmalıdır.",
+    "SquadForge:AttendancePoll:003": "Bu katılım anketine davet edilmediniz.",
+    "SquadForge:AttendancePoll:004": "Bu katılım anketi artık cevap kabul etmiyor.",
+    "SquadForge:AttendancePoll:005": "Katılım anketi yalnızca henüz oynanmamış maçlar için açılabilir.",
+    "SquadForge:AttendancePoll:006": "Bir takımın aynı anda en fazla {Max} yaklaşan katılım anketi olabilir.",
+
+    "SquadForge:ScorePrediction:001": "Tahminler rakip takım belli olunca açılır.",
+    "SquadForge:ScorePrediction:002": "Bu maç için tahminler kapandı.",
+
+    "SquadForge:ProfilePhoto:001": "Profil fotoğrafı özelliği şu an kapalı.",
+    "SquadForge:ProfilePhoto:002": "Yüklenen dosya boş.",
+    "SquadForge:ProfilePhoto:003": "Profil fotoğrafı en fazla {MaxSizeInMegabytes} MB olabilir.",
+    "SquadForge:ProfilePhoto:004": "Yalnızca PNG, JPEG ve WEBP görseller desteklenir.",
+    "SquadForge:ProfilePhoto:005": "Kullanıcının profil fotoğrafı yok.",
+
     "Setting:SquadForge.Team.MaxSquadSize": "Maksimum kadro büyüklüğü",
     "Setting:SquadForge.Team.MaxCoachedTeamsPerUser": "Bir kullanıcının teknik direktörü olabileceği en fazla takım sayısı",
     "Setting:SquadForge.TeamInvitation.DefaultValidityHours": "Takım davet bağlantılarının varsayılan geçerlilik süresi (saat)",
     "Setting:SquadForge.Match.InvitationValidityHours": "Maç davet bağlantılarının varsayılan geçerlilik süresi (saat)",
     "Setting:SquadForge.Poll.MaxDurationHours": "Bir anketin en uzun açık kalma süresi (saat)",
     "Setting:SquadForge.SkillRating.MinimumVotes": "Yetenek puanının güncellenmesi için gereken en az oy sayısı",
+
+    "Setting:SquadForge.Profile.PhotosEnabled": "Kullanıcılar profil fotoğrafı yükleyebilir ve kadro kartlarında gösterilir",
 
     "FormerPlayer": "Eski oyuncu",
 
@@ -130,6 +148,24 @@
 
     "Permission:SquadForge.Statistics": "İstatistikler",
     "Permission:SquadForge.Statistics.Default": "İstatistikleri görüntüleme",
+
+    "Permission:SquadForge.AttendancePolls": "Katılım anketleri",
+    "Permission:SquadForge.AttendancePolls.Default": "Katılım anketlerini görüntüleme",
+    "Permission:SquadForge.AttendancePolls.Create": "Katılım anketi açma",
+    "Permission:SquadForge.AttendancePolls.Respond": "Katılım anketini cevaplama",
+    "Permission:SquadForge.AttendancePolls.Manage": "Katılım anketi yönetimi (oyuncu ekleme, iptal)",
+
+    "Permission:SquadForge.ScorePredictions": "Skor tahminleri",
+    "Permission:SquadForge.ScorePredictions.Default": "Tahminleri, puan tablosunu ve akıllı tahmini görüntüleme",
+    "Permission:SquadForge.ScorePredictions.Predict": "Skor tahmini yapma",
+
+    "Permission:SquadForge.ProfilePhotos": "Profil fotoğrafı",
+    "Permission:SquadForge.ProfilePhotos.Default": "Profil fotoğrafını görüntüleme",
+    "Permission:SquadForge.ProfilePhotos.Update": "Profil fotoğrafı yükleme ve kaldırma",
+
+    "Permission:SquadForge.FeatureSettings": "Özellik ayarları",
+    "Permission:SquadForge.FeatureSettings.Default": "Özellik ayarlarını görüntüleme (yönetici)",
+    "Permission:SquadForge.FeatureSettings.Update": "Özellikleri açıp kapatma (yönetici)",
 
     "Enum:PlayerPosition.Goalkeeper": "Kaleci",
     "Enum:PlayerPosition.RightBack": "Sağ bek",
@@ -193,6 +229,14 @@
     "Enum:PollStatus.Open": "Açık",
     "Enum:PollStatus.Closed": "Kapandı",
     "Enum:PollStatus.Cancelled": "İptal edildi",
+
+    "Enum:AttendanceAnswer.Yes": "Var",
+    "Enum:AttendanceAnswer.No": "Yok",
+    "Enum:AttendanceAnswer.Maybe": "Belki",
+
+    "Enum:PredictionResult.Missed": "Bilemedi",
+    "Enum:PredictionResult.CorrectOutcome": "Sonucu bildi",
+    "Enum:PredictionResult.ExactScore": "Skoru bildi",
 
     "Enum:PollQuestionType.SkillRating": "Yetenek puanı",
     "Enum:PollQuestionType.Award": "Ödül",

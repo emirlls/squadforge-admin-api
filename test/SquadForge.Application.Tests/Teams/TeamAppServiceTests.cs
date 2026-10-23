@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Shouldly;
+using SquadForge.Blobs;
 using SquadForge.Constants;
 using SquadForge.Dtos.TeamInvitations;
 using SquadForge.Dtos.Teams;
@@ -17,14 +18,6 @@ namespace SquadForge.Teams;
 
 public class TeamAppServiceTests : SquadForgeApplicationTestBase
 {
-    // Signature, an IHDR chunk and IEND: the smallest structure the upload accepts (CRCs are not checked).
-    private static readonly byte[] PngBytes =
-    [
-        0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A,
-        0x00, 0x00, 0x00, 0x0D, 0x49, 0x48, 0x44, 0x52, 0, 0, 0, 1, 0, 0, 0, 1, 8, 6, 0, 0, 0, 0, 0, 0, 0,
-        0x00, 0x00, 0x00, 0x00, 0x49, 0x45, 0x4E, 0x44, 0, 0, 0, 0
-    ];
-
     [Fact]
     public async Task The_creator_becomes_head_coach_under_their_profile_name()
     {
@@ -110,13 +103,13 @@ public class TeamAppServiceTests : SquadForgeApplicationTestBase
         var team = await CreateTeamAsync(TestUsers.CoachA, "Kuzey Yıldızları");
 
         var updated = await AsUserAsync(TestUsers.CoachA, () =>
-            TeamAppService.UploadLogoAsync(team.Id, new RemoteStreamContent(new MemoryStream(PngBytes), "logo.png", "image/png")));
+            TeamAppService.UploadLogoAsync(team.Id, new RemoteStreamContent(new MemoryStream(TestImages.Png), "logo.png", "image/png")));
         var logo = await TeamAppService.GetLogoAsync(team.Id);
 
         updated.LogoUrl.ShouldNotBeNull();
         updated.LogoUrl.ShouldContain($"/api/squad-forge/teams/{team.Id}/logo?v=");
         logo.ContentType.ShouldBe("image/png");
-        (await logo.GetStream().GetAllBytesAsync()).ShouldBe(PngBytes);
+        (await logo.GetStream().GetAllBytesAsync()).ShouldBe(TestImages.Png);
     }
 
     [Fact]

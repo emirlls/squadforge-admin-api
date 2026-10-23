@@ -16,21 +16,6 @@ namespace SquadForge.Matches;
 
 public class MatchFlowTests : SquadForgeApplicationTestBase
 {
-    private async Task<MatchDto> ScheduleMatchAsync(TeamDto home, TeamDto away)
-    {
-        var match = await AsUserAsync(TestUsers.CoachA, () => MatchAppService.CreateAsync(new MatchCreateDto(
-            home.Id,
-            MatchFormat.FiveASide,
-            KickoffAt: null,
-            DurationMinutes: 60,
-            new MatchVenueDto("Yıldız Halı Saha", "Kadıköy, İstanbul", 40.99, 29.03),
-            "Krampon değil halı saha ayakkabısı",
-            InvitationValidityHours: null)));
-
-        return await AsUserAsync(TestUsers.CoachB, () =>
-            MatchAppService.AcceptInvitationAsync(match.Invitation!.Token, new MatchInvitationAcceptDto(away.Id)));
-    }
-
     [Fact]
     public async Task Two_coaches_set_up_play_and_review_a_match()
     {

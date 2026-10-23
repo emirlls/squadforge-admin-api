@@ -20,4 +20,9 @@ public static class EventConstants
     public const string MatchResultProposed = $"{Prefix}Match.ResultProposed";
     public const string MatchCompleted = $"{Prefix}Match.Completed";
     public const string MatchCancelled = $"{Prefix}Match.Cancelled";
+    public const string AttendancePollOpened = $"{Prefix}AttendancePoll.Opened";
+    public const string AttendancePollUpdated = $"{Prefix}AttendancePoll.Updated";
+    public const string AttendanceResponded = $"{Prefix}AttendancePoll.Responded";
+    public const string ScorePredictionSubmitted = $"{Prefix}ScorePrediction.Submitted";
+    public const string ScorePredictionsSettled = $"{Prefix}ScorePrediction.Settled";
 }

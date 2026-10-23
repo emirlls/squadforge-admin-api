@@ -30,6 +30,22 @@ public interface IMatchRepository : IRepository<Match, Guid>
         CancellationToken cancellationToken = default
     );
 
+    /// <summary>Matches of the team in any of the given states, soonest kick-off first or latest first.</summary>
+    Task<List<Match>> GetListByStatusesAsync(
+        Guid teamId,
+        IReadOnlyCollection<MatchStatus> statuses,
+        bool soonestFirst,
+        int skipCount = 0,
+        int maxResultCount = int.MaxValue,
+        CancellationToken cancellationToken = default
+    );
+
+    Task<long> GetCountByStatusesAsync(
+        Guid teamId,
+        IReadOnlyCollection<MatchStatus> statuses,
+        CancellationToken cancellationToken = default
+    );
+
     /// <summary>Completed matches of the team, most recent first.</summary>
     Task<List<Match>> GetCompletedByTeamAsync(
         Guid teamId,

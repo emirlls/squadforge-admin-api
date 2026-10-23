@@ -1,5 +1,6 @@
 using System.Linq;
 using Microsoft.EntityFrameworkCore;
+using SquadForge.Entities.AttendancePolls;
 using SquadForge.Entities.Lineups;
 using SquadForge.Entities.Matches;
 using SquadForge.Entities.Polls;
@@ -39,5 +40,10 @@ public static class SquadForgeQueryableExtensions
     public static IQueryable<Match> IncludeDetails(this IQueryable<Match> query, bool include = true)
     {
         return !include ? query : query.Include(m => m.Participants);
+    }
+
+    public static IQueryable<AttendancePoll> IncludeDetails(this IQueryable<AttendancePoll> query, bool include = true)
+    {
+        return !include ? query : query.Include(p => p.Invitees);
     }
 }

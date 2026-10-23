@@ -10,4 +10,7 @@ public static class SquadForgeSettings
     public const string MatchInvitationValidityHours = Prefix + ".Match.InvitationValidityHours";
     public const string PollMaxDurationHours = Prefix + ".Poll.MaxDurationHours";
     public const string SkillRatingMinimumVotes = Prefix + ".SkillRating.MinimumVotes";
+
+    /// <summary>Whether members may upload a profile photo that shows on the squad cards. Off by default.</summary>
+    public const string ProfilePhotosEnabled = Prefix + ".Profile.PhotosEnabled";
 }

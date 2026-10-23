@@ -15,15 +15,20 @@ public class SquadForgeSettingDefinitionProvider : SettingDefinitionProvider
             Create(SquadForgeSettings.TeamInvitationDefaultValidityHours, TeamInvitationConstants.DefaultValidityHours),
             Create(SquadForgeSettings.MatchInvitationValidityHours, MatchConstants.DefaultInvitationValidityHours),
             Create(SquadForgeSettings.PollMaxDurationHours, PollConstants.DefaultMaxDurationHours),
-            Create(SquadForgeSettings.SkillRatingMinimumVotes, SkillRatingConstants.DefaultMinimumVotes)
+            Create(SquadForgeSettings.SkillRatingMinimumVotes, SkillRatingConstants.DefaultMinimumVotes),
+            Create(SquadForgeSettings.ProfilePhotosEnabled, false)
         );
     }
 
-    private static SettingDefinition Create(string name, int defaultValue)
+    private static SettingDefinition Create(string name, int defaultValue) => Create(name, defaultValue.ToString());
+
+    private static SettingDefinition Create(string name, bool defaultValue) => Create(name, defaultValue.ToString().ToLowerInvariant());
+
+    private static SettingDefinition Create(string name, string defaultValue)
     {
         return new SettingDefinition(
             name,
-            defaultValue.ToString(),
+            defaultValue,
             LocalizableString.Create<SquadForgeResource>($"Setting:{name}"),
             isVisibleToClients: true
         );

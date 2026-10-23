@@ -20,12 +20,14 @@ public static class SquadForgeHttpStatusCodes
         [ExceptionCodes.Match.NotParticipantCoach] = HttpStatusCode.Forbidden,
         [ExceptionCodes.Match.NotParticipantMember] = HttpStatusCode.Forbidden,
         [ExceptionCodes.Poll.VoterNotAllowed] = HttpStatusCode.Forbidden,
+        [ExceptionCodes.AttendancePoll.NotInvited] = HttpStatusCode.Forbidden,
 
         // Unknown links or files.
         [ExceptionCodes.TeamInvitation.NotFound] = HttpStatusCode.NotFound,
         [ExceptionCodes.Match.InvitationNotFound] = HttpStatusCode.NotFound,
         [ExceptionCodes.Team.MemberNotFound] = HttpStatusCode.NotFound,
         [ExceptionCodes.TeamLogo.NotFound] = HttpStatusCode.NotFound,
+        [ExceptionCodes.ProfilePhoto.NotFound] = HttpStatusCode.NotFound,
 
         // Links that existed but can no longer be used.
         [ExceptionCodes.TeamInvitation.Expired] = HttpStatusCode.Gone,
@@ -55,14 +57,21 @@ public static class SquadForgeHttpStatusCodes
         [ExceptionCodes.Match.SameCoachForBothTeams] = HttpStatusCode.Conflict,
         [ExceptionCodes.Match.PlayerInBothTeams] = HttpStatusCode.Conflict,
         [ExceptionCodes.Match.ResultAwaitingResponse] = HttpStatusCode.Conflict,
+        [ExceptionCodes.AttendancePoll.ResponsesClosed] = HttpStatusCode.Conflict,
+        [ExceptionCodes.AttendancePoll.MatchNotUpcoming] = HttpStatusCode.Conflict,
+        [ExceptionCodes.ScorePrediction.NotOpenYet] = HttpStatusCode.Conflict,
+        [ExceptionCodes.ScorePrediction.Closed] = HttpStatusCode.Conflict,
+        [ExceptionCodes.ProfilePhoto.Disabled] = HttpStatusCode.Conflict,
 
         // Per-team caps on how much a team can hold at once.
         [ExceptionCodes.TeamInvitation.TooManyUsable] = HttpStatusCode.Conflict,
         [ExceptionCodes.Lineup.LimitReached] = HttpStatusCode.Conflict,
         [ExceptionCodes.Poll.TooManyOpen] = HttpStatusCode.Conflict,
         [ExceptionCodes.Match.TooManyActive] = HttpStatusCode.Conflict,
+        [ExceptionCodes.AttendancePoll.TooManyUpcoming] = HttpStatusCode.Conflict,
 
-        [ExceptionCodes.TeamLogo.TooLarge] = HttpStatusCode.RequestEntityTooLarge
+        [ExceptionCodes.TeamLogo.TooLarge] = HttpStatusCode.RequestEntityTooLarge,
+        [ExceptionCodes.ProfilePhoto.TooLarge] = HttpStatusCode.RequestEntityTooLarge
     };
 
     public static IEnumerable<(string Code, HttpStatusCode StatusCode)> GetAll()

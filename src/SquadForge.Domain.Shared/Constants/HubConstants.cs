@@ -30,5 +30,10 @@ public static class HubConstants
         public const string MatchResultProposed = nameof(MatchResultProposed);
         public const string MatchCompleted = nameof(MatchCompleted);
         public const string MatchCancelled = nameof(MatchCancelled);
+        public const string AttendancePollOpened = nameof(AttendancePollOpened);
+        public const string AttendancePollUpdated = nameof(AttendancePollUpdated);
+        public const string AttendanceResponded = nameof(AttendanceResponded);
+        public const string ScorePredictionSubmitted = nameof(ScorePredictionSubmitted);
+        public const string ScorePredictionsSettled = nameof(ScorePredictionsSettled);
     }
 }

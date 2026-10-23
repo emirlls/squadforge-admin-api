@@ -260,7 +260,7 @@ public class SquadForgeHttpApiHostModule : AbpModule
     }
 
     /// <summary>
-    /// Team logos. A single server keeps them in a mounted directory (BlobStoring:Provider = FileSystem);
+    /// Team logos and profile photos. A single server keeps them in a mounted directory (BlobStoring:Provider = FileSystem);
     /// MinIO serves local development and setups with more than one API instance.
     /// </summary>
     private void ConfigureBlobStoring(IConfiguration configuration)

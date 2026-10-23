@@ -22,5 +22,10 @@ public static class DatabaseConstants
         public const string PollAnswers = "poll_answers";
         public const string Matches = "matches";
         public const string MatchParticipants = "match_participants";
+        public const string AttendancePolls = "attendance_polls";
+        public const string AttendanceInvitees = "attendance_invitees";
+        public const string AttendanceResponses = "attendance_responses";
+        public const string ScorePredictions = "score_predictions";
+        public const string ProfilePhotos = "profile_photos";
     }
 }

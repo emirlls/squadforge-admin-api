@@ -1,7 +1,10 @@
 using Microsoft.EntityFrameworkCore;
+using SquadForge.Entities.AttendancePolls;
 using SquadForge.Entities.Lineups;
 using SquadForge.Entities.Matches;
 using SquadForge.Entities.Polls;
+using SquadForge.Entities.ProfilePhotos;
+using SquadForge.Entities.ScorePredictions;
 using SquadForge.Entities.TeamInvitations;
 using SquadForge.Entities.Teams;
 using Volo.Abp.Data;
@@ -22,4 +25,8 @@ public interface ISquadForgeDbContext : IEfCoreDbContext
     DbSet<Poll> Polls { get; }
     DbSet<PollBallot> PollBallots { get; }
     DbSet<Match> Matches { get; }
+    DbSet<AttendancePoll> AttendancePolls { get; }
+    DbSet<AttendanceResponse> AttendanceResponses { get; }
+    DbSet<ScorePrediction> ScorePredictions { get; }
+    DbSet<ProfilePhoto> ProfilePhotos { get; }
 }

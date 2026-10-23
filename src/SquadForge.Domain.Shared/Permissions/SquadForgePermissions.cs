@@ -1,6 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using SquadForge.Permissions.AttendancePolls;
+using SquadForge.Permissions.FeatureSettings;
+using SquadForge.Permissions.ProfilePhotos;
+using SquadForge.Permissions.ScorePredictions;
 using SquadForge.Permissions.Lineups;
 using SquadForge.Permissions.Matches;
 using SquadForge.Permissions.Polls;
@@ -26,11 +30,20 @@ public static class SquadForgePermissions
         typeof(LineupPermissions),
         typeof(PollPermissions),
         typeof(MatchPermissions),
-        typeof(StatisticsPermissions)
+        typeof(StatisticsPermissions),
+        typeof(AttendancePollPermissions),
+        typeof(ScorePredictionPermissions),
+        typeof(ProfilePhotoPermissions),
+        typeof(FeatureSettingPermissions)
     ];
 
     /// <summary>Granted to administrators only, never to the default player role.</summary>
-    private static readonly string[] AdministrationPermissions = [TeamPermissions.ViewAll];
+    private static readonly string[] AdministrationPermissions =
+    [
+        TeamPermissions.ViewAll,
+        FeatureSettingPermissions.Default,
+        FeatureSettingPermissions.Update
+    ];
 
     public static IReadOnlyList<string> GetAll()
     {

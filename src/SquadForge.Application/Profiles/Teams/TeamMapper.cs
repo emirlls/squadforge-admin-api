@@ -23,13 +23,14 @@ public class TeamMapper : ITransientDependency
         _linkGenerator = linkGenerator;
     }
 
-    public TeamDto ToDto(Team team)
+    /// <param name="photoUrls">Profile photo URLs by user id (see <see cref="IProfilePhotoUrlProvider"/>).</param>
+    public TeamDto ToDto(Team team, IReadOnlyDictionary<Guid, string> photoUrls)
     {
         var members = team.Members
             .OrderByDescending(m => m.IsHeadCoach)
             .ThenBy(m => m.ShirtNumber ?? int.MaxValue)
             .ThenBy(m => m.DisplayName, StringComparer.CurrentCulture)
-            .Select(ToMemberDto)
+            .Select(member => ToMemberDto(member, photoUrls.GetValueOrDefault(member.UserId)))
             .ToList();
 
         return new TeamDto(
@@ -47,7 +48,7 @@ public class TeamMapper : ITransientDependency
         );
     }
 
-    public TeamMemberDto ToMemberDto(TeamMember member)
+    public TeamMemberDto ToMemberDto(TeamMember member, string? photoUrl)
     {
         return new TeamMemberDto(
             member.Id,
@@ -61,7 +62,8 @@ public class TeamMapper : ITransientDependency
             member.JoinedAt,
             _ratingCalculator.CalculateOverall(member),
             member.SkillRatings.Count == 0 ? null : _ratingCalculator.GetBestPosition(member.GetSkillProfile()),
-            ToSkillRatingDtos(member)
+            ToSkillRatingDtos(member),
+            photoUrl
         );
     }
 

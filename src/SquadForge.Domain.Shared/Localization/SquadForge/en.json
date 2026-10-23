@@ -84,12 +84,30 @@
     "SquadForge:TeamLogo:003": "Only PNG, JPEG and WEBP images are supported.",
     "SquadForge:TeamLogo:004": "The team has no logo.",
 
+    "SquadForge:AttendancePoll:001": "The start time must be in the future and at most {MaxDays} days ahead.",
+    "SquadForge:AttendancePoll:002": "Every player added to the poll must be a member of the team.",
+    "SquadForge:AttendancePoll:003": "You are not asked in this attendance poll.",
+    "SquadForge:AttendancePoll:004": "This attendance poll no longer accepts answers.",
+    "SquadForge:AttendancePoll:005": "An attendance poll can only be opened for a match that has not been played yet.",
+    "SquadForge:AttendancePoll:006": "A team can have at most {Max} upcoming attendance polls at a time.",
+
+    "SquadForge:ScorePrediction:001": "Predictions open once the opponent is known.",
+    "SquadForge:ScorePrediction:002": "Predictions for this match are closed.",
+
+    "SquadForge:ProfilePhoto:001": "Profile photos are switched off at the moment.",
+    "SquadForge:ProfilePhoto:002": "The uploaded file is empty.",
+    "SquadForge:ProfilePhoto:003": "A profile photo can be at most {MaxSizeInMegabytes} MB.",
+    "SquadForge:ProfilePhoto:004": "Only PNG, JPEG and WEBP images are supported.",
+    "SquadForge:ProfilePhoto:005": "The user has no profile photo.",
+
     "Setting:SquadForge.Team.MaxSquadSize": "Maximum squad size",
     "Setting:SquadForge.Team.MaxCoachedTeamsPerUser": "Maximum number of teams a user can coach",
     "Setting:SquadForge.TeamInvitation.DefaultValidityHours": "Default validity of team invitation links (hours)",
     "Setting:SquadForge.Match.InvitationValidityHours": "Default validity of match invitation links (hours)",
     "Setting:SquadForge.Poll.MaxDurationHours": "Maximum poll duration (hours)",
     "Setting:SquadForge.SkillRating.MinimumVotes": "Minimum votes needed to update a skill rating",
+
+    "Setting:SquadForge.Profile.PhotosEnabled": "Users can upload a profile photo that shows on the squad cards",
 
     "FormerPlayer": "Former player",
 
@@ -130,6 +148,24 @@
 
     "Permission:SquadForge.Statistics": "Statistics",
     "Permission:SquadForge.Statistics.Default": "View statistics",
+
+    "Permission:SquadForge.AttendancePolls": "Attendance polls",
+    "Permission:SquadForge.AttendancePolls.Default": "View attendance polls",
+    "Permission:SquadForge.AttendancePolls.Create": "Open attendance polls",
+    "Permission:SquadForge.AttendancePolls.Respond": "Answer attendance polls",
+    "Permission:SquadForge.AttendancePolls.Manage": "Manage attendance polls (add players, cancel)",
+
+    "Permission:SquadForge.ScorePredictions": "Score predictions",
+    "Permission:SquadForge.ScorePredictions.Default": "View predictions, the leaderboard and the smart forecast",
+    "Permission:SquadForge.ScorePredictions.Predict": "Predict scores",
+
+    "Permission:SquadForge.ProfilePhotos": "Profile photo",
+    "Permission:SquadForge.ProfilePhotos.Default": "View the profile photo",
+    "Permission:SquadForge.ProfilePhotos.Update": "Upload and remove the profile photo",
+
+    "Permission:SquadForge.FeatureSettings": "Feature settings",
+    "Permission:SquadForge.FeatureSettings.Default": "View feature settings (admin)",
+    "Permission:SquadForge.FeatureSettings.Update": "Switch features on and off (admin)",
 
     "Enum:PlayerPosition.Goalkeeper": "Goalkeeper",
     "Enum:PlayerPosition.RightBack": "Right back",
@@ -193,6 +229,14 @@
     "Enum:PollStatus.Open": "Open",
     "Enum:PollStatus.Closed": "Closed",
     "Enum:PollStatus.Cancelled": "Cancelled",
+
+    "Enum:AttendanceAnswer.Yes": "Yes",
+    "Enum:AttendanceAnswer.No": "No",
+    "Enum:AttendanceAnswer.Maybe": "Maybe",
+
+    "Enum:PredictionResult.Missed": "Missed",
+    "Enum:PredictionResult.CorrectOutcome": "Correct outcome",
+    "Enum:PredictionResult.ExactScore": "Exact score",
 
     "Enum:PollQuestionType.SkillRating": "Skill rating",
     "Enum:PollQuestionType.Award": "Award",

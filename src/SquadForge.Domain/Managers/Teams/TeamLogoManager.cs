@@ -5,7 +5,6 @@ using SquadForge.Blobs;
 using SquadForge.Constants;
 using SquadForge.Entities.Teams;
 using SquadForge.Models.Teams;
-using Volo.Abp;
 using Volo.Abp.BlobStoring;
 using Volo.Abp.Domain.Services;
 using Volo.Abp.Uow;
@@ -19,41 +18,34 @@ namespace SquadForge.Managers.Teams;
 /// </summary>
 public class TeamLogoManager : DomainService
 {
-    private const int ReadBufferSize = 81920;
+    private static readonly ImageUploadRules UploadRules = new(
+        TeamLogoConstants.MaxSizeInMegabytes,
+        ExceptionCodes.TeamLogo.Empty,
+        ExceptionCodes.TeamLogo.TooLarge,
+        ExceptionCodes.TeamLogo.UnsupportedFormat
+    );
 
     private readonly IBlobContainer<TeamLogoContainer> _logoContainer;
-    private readonly IImageFileInspector _imageFileInspector;
-    private readonly IImageMetadataStripper _metadataStripper;
+    private readonly ImageUploadProcessor _imageUploadProcessor;
     private readonly IUnitOfWorkManager _unitOfWorkManager;
 
     public TeamLogoManager(
         IBlobContainer<TeamLogoContainer> logoContainer,
-        IImageFileInspector imageFileInspector,
-        IImageMetadataStripper metadataStripper,
+        ImageUploadProcessor imageUploadProcessor,
         IUnitOfWorkManager unitOfWorkManager
     )
     {
         _logoContainer = logoContainer;
-        _imageFileInspector = imageFileInspector;
-        _metadataStripper = metadataStripper;
+        _imageUploadProcessor = imageUploadProcessor;
         _unitOfWorkManager = unitOfWorkManager;
     }
 
     public async Task SetAsync(Team team, Stream content, CancellationToken cancellationToken = default)
     {
-        var bytes = await ReadWithLimitAsync(content, cancellationToken);
-        if (bytes.Length == 0)
-        {
-            throw new BusinessException(ExceptionCodes.TeamLogo.Empty);
-        }
+        var image = await _imageUploadProcessor.ProcessAsync(content, UploadRules, cancellationToken);
 
-        var image = _imageFileInspector.Inspect(bytes)
-                    ?? throw new BusinessException(ExceptionCodes.TeamLogo.UnsupportedFormat);
-        bytes = _metadataStripper.Strip(bytes, image)
-                ?? throw new BusinessException(ExceptionCodes.TeamLogo.UnsupportedFormat);
-
-        var blobName = $"{team.Id:N}/{GuidGenerator.Create():N}{image.Extension}";
-        await _logoContainer.SaveAsync(blobName, bytes, overrideExisting: true, cancellationToken);
+        var blobName = $"{team.Id:N}/{GuidGenerator.Create():N}{image.Info.Extension}";
+        await _logoContainer.SaveAsync(blobName, image.Content, overrideExisting: true, cancellationToken);
 
         var previousBlobName = team.LogoBlobName;
         team.SetLogo(blobName);
@@ -104,25 +96,5 @@ public class TeamLogoManager : DomainService
         }
 
         unitOfWork.OnCompleted(async () => await _logoContainer.DeleteAsync(blobName));
-    }
-
-    private static async Task<byte[]> ReadWithLimitAsync(Stream content, CancellationToken cancellationToken)
-    {
-        using var buffer = new MemoryStream();
-        var chunk = new byte[ReadBufferSize];
-        int read;
-
-        while ((read = await content.ReadAsync(chunk, cancellationToken)) > 0)
-        {
-            if (buffer.Length + read > TeamLogoConstants.MaxSizeInBytes)
-            {
-                throw new BusinessException(ExceptionCodes.TeamLogo.TooLarge)
-                    .WithData("MaxSizeInMegabytes", TeamLogoConstants.MaxSizeInMegabytes);
-            }
-
-            buffer.Write(chunk, 0, read);
-        }
-
-        return buffer.ToArray();
     }
 }

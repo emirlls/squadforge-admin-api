@@ -66,6 +66,36 @@ public class EfCoreMatchRepository : EfCoreRepository<ISquadForgeDbContext, Matc
             .LongCountAsync(GetCancellationToken(cancellationToken));
     }
 
+    public async Task<List<Match>> GetListByStatusesAsync(
+        Guid teamId,
+        IReadOnlyCollection<MatchStatus> statuses,
+        bool soonestFirst,
+        int skipCount = 0,
+        int maxResultCount = int.MaxValue,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var query = ApplyFilter(await GetQueryableAsync(), teamId, statuses);
+        query = soonestFirst
+            ? query.OrderBy(m => m.KickoffAt ?? m.CreationTime)
+            : query.OrderByDescending(m => m.KickoffAt ?? m.CreationTime);
+
+        return await query
+            .Skip(skipCount)
+            .Take(maxResultCount)
+            .ToListAsync(GetCancellationToken(cancellationToken));
+    }
+
+    public async Task<long> GetCountByStatusesAsync(
+        Guid teamId,
+        IReadOnlyCollection<MatchStatus> statuses,
+        CancellationToken cancellationToken = default
+    )
+    {
+        return await ApplyFilter(await GetQueryableAsync(), teamId, statuses)
+            .LongCountAsync(GetCancellationToken(cancellationToken));
+    }
+
     public async Task<List<Match>> GetCompletedByTeamAsync(
         Guid teamId,
         bool includeDetails = false,
@@ -110,5 +140,10 @@ public class EfCoreMatchRepository : EfCoreRepository<ISquadForgeDbContext, Matc
     {
         query = query.Where(m => m.HomeTeamId == teamId || m.AwayTeamId == teamId);
         return status.HasValue ? query.Where(m => m.Status == status.Value) : query;
+    }
+
+    private static IQueryable<Match> ApplyFilter(IQueryable<Match> query, Guid teamId, IReadOnlyCollection<MatchStatus> statuses)
+    {
+        return query.Where(m => (m.HomeTeamId == teamId || m.AwayTeamId == teamId) && statuses.Contains(m.Status));
     }
 }
