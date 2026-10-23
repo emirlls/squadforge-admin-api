@@ -9,6 +9,7 @@ public record TeamDto(
     string? ShortName,
     string? Description,
     string? HomeGround,
+    int? CityCode,
     string? PrimaryColor,
     string? SecondaryColor,
     string? LogoUrl,

@@ -9,4 +9,7 @@ public interface ITeamProfileDto
     string? HomeGround { get; }
     string? PrimaryColor { get; }
     string? SecondaryColor { get; }
+
+    /// <summary>Province plate code; see <c>CityCatalog</c>.</summary>
+    int? CityCode { get; }
 }

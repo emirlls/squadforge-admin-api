@@ -147,4 +147,23 @@ public static class ExceptionCodes
         public const string UnsupportedFormat = $"{PhotoPrefix}004";
         public const string NotFound = $"{PhotoPrefix}005";
     }
+
+    public static class City
+    {
+        private const string CityPrefix = $"{Prefix}City:";
+        public const string Unknown = $"{CityPrefix}001";
+    }
+
+    public static class Board
+    {
+        private const string BoardPrefix = $"{Prefix}Board:";
+        public const string TeamCityRequired = $"{BoardPrefix}001";
+        public const string ListingClosed = $"{BoardPrefix}002";
+        public const string OwnTeamListing = $"{BoardPrefix}003";
+        public const string InvalidStartTime = $"{BoardPrefix}004";
+        public const string TooManyOpen = $"{BoardPrefix}005";
+        public const string FeedNotEnabled = $"{BoardPrefix}006";
+        public const string CityRequired = $"{BoardPrefix}007";
+        public const string ApplicationDecided = $"{BoardPrefix}008";
+    }
 }

@@ -53,7 +53,7 @@ public class TeamAppService : SquadForgeAppService, ITeamAppService
             input.DisplayName.TrimToNull() ?? CurrentUser.GetDisplayName(),
             cancellationToken
         );
-        team.UpdateProfile(input.Name, input.ShortName, input.Description, input.HomeGround, input.PrimaryColor, input.SecondaryColor);
+        team.UpdateProfile(input.Name, input.ShortName, input.Description, input.HomeGround, input.PrimaryColor, input.SecondaryColor, input.CityCode);
 
         await _teamRepository.InsertAsync(team, autoSave: true, cancellationToken);
         return await ToDtoAsync(team, cancellationToken);
@@ -106,7 +106,7 @@ public class TeamAppService : SquadForgeAppService, ITeamAppService
         var team = await GetTeamAsync(id, cancellationToken);
         team.EnsureIsHeadCoach(CurrentUser.GetId());
 
-        team.UpdateProfile(input.Name, input.ShortName, input.Description, input.HomeGround, input.PrimaryColor, input.SecondaryColor);
+        team.UpdateProfile(input.Name, input.ShortName, input.Description, input.HomeGround, input.PrimaryColor, input.SecondaryColor, input.CityCode);
 
         await _teamRepository.UpdateAsync(team, autoSave: true, cancellationToken);
         return await ToDtoAsync(team, cancellationToken);

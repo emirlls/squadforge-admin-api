@@ -8,8 +8,10 @@ using SquadForge.Dtos.Teams;
 using SquadForge.Enums;
 using SquadForge.Security;
 using SquadForge.Services.AttendancePolls;
+using SquadForge.Services.Board;
 using SquadForge.Services.Lineups;
 using SquadForge.Services.Matches;
+using SquadForge.Services.PlayerCards;
 using SquadForge.Services.Polls;
 using SquadForge.Services.ProfilePhotos;
 using SquadForge.Services.ScorePredictions;
@@ -31,6 +33,10 @@ public abstract class SquadForgeApplicationTestBase : SquadForgeTestBase<SquadFo
     protected IAttendancePollAppService AttendancePollAppService => GetRequiredService<IAttendancePollAppService>();
     protected IScorePredictionAppService ScorePredictionAppService => GetRequiredService<IScorePredictionAppService>();
     protected IProfilePhotoAppService ProfilePhotoAppService => GetRequiredService<IProfilePhotoAppService>();
+    protected IPlayerCardAppService PlayerCardAppService => GetRequiredService<IPlayerCardAppService>();
+    protected IBoardPreferenceAppService BoardPreferenceAppService => GetRequiredService<IBoardPreferenceAppService>();
+    protected IBoardListingAppService BoardListingAppService => GetRequiredService<IBoardListingAppService>();
+    protected IBoardApplicationAppService BoardApplicationAppService => GetRequiredService<IBoardApplicationAppService>();
 
     protected void SwitchProfilePhotos(bool enabled)
     {

@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using SquadForge.Entities.AttendancePolls;
+using SquadForge.Entities.Board;
+using SquadForge.Entities.PlayerProfiles;
 using SquadForge.Entities.Lineups;
 using SquadForge.Entities.Matches;
 using SquadForge.Entities.Polls;
@@ -29,4 +31,7 @@ public interface ISquadForgeDbContext : IEfCoreDbContext
     DbSet<AttendanceResponse> AttendanceResponses { get; }
     DbSet<ScorePrediction> ScorePredictions { get; }
     DbSet<ProfilePhoto> ProfilePhotos { get; }
+    DbSet<PlayerProfile> PlayerProfiles { get; }
+    DbSet<BoardListing> BoardListings { get; }
+    DbSet<BoardApplication> BoardApplications { get; }
 }

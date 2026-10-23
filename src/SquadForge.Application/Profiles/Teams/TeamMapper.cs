@@ -39,6 +39,7 @@ public class TeamMapper : ITransientDependency
             team.ShortName,
             team.Description,
             team.HomeGround,
+            team.CityCode,
             team.PrimaryColor,
             team.SecondaryColor,
             _linkGenerator.GetTeamLogoUrl(team),
@@ -78,7 +79,8 @@ public class TeamMapper : ITransientDependency
             _linkGenerator.GetTeamLogoUrl(team),
             team.Members.Count,
             team.HeadCoachUserId,
-            currentUserId.HasValue ? team.FindMemberByUserId(currentUserId.Value)?.Role : null
+            currentUserId.HasValue ? team.FindMemberByUserId(currentUserId.Value)?.Role : null,
+            team.CityCode
         );
     }
 

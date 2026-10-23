@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using SquadForge.Permissions.AttendancePolls;
+using SquadForge.Permissions.Board;
 using SquadForge.Permissions.FeatureSettings;
 using SquadForge.Permissions.ProfilePhotos;
 using SquadForge.Permissions.ScorePredictions;
@@ -34,7 +35,8 @@ public static class SquadForgePermissions
         typeof(AttendancePollPermissions),
         typeof(ScorePredictionPermissions),
         typeof(ProfilePhotoPermissions),
-        typeof(FeatureSettingPermissions)
+        typeof(FeatureSettingPermissions),
+        typeof(BoardPermissions)
     ];
 
     /// <summary>Granted to administrators only, never to the default player role.</summary>

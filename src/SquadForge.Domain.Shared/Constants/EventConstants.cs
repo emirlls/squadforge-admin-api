@@ -25,4 +25,6 @@ public static class EventConstants
     public const string AttendanceResponded = $"{Prefix}AttendancePoll.Responded";
     public const string ScorePredictionSubmitted = $"{Prefix}ScorePrediction.Submitted";
     public const string ScorePredictionsSettled = $"{Prefix}ScorePrediction.Settled";
+    public const string BoardApplicationSubmitted = $"{Prefix}Board.ApplicationSubmitted";
+    public const string BoardApplicationDecided = $"{Prefix}Board.ApplicationDecided";
 }

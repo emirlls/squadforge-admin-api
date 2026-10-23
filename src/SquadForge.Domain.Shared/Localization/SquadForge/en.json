@@ -100,6 +100,16 @@
     "SquadForge:ProfilePhoto:004": "Only PNG, JPEG and WEBP images are supported.",
     "SquadForge:ProfilePhoto:005": "The user has no profile photo.",
 
+    "SquadForge:City:001": "The selected city could not be found.",
+    "SquadForge:Board:001": "Pick the team's city in the team settings before publishing a listing.",
+    "SquadForge:Board:002": "This listing is closed.",
+    "SquadForge:Board:003": "You cannot apply to your own team's listing.",
+    "SquadForge:Board:004": "The game time must be in the future and at most {MaxDays} days ahead.",
+    "SquadForge:Board:005": "A team can have at most {Max} open listings at a time.",
+    "SquadForge:Board:006": "Choose your city and turn on open listings to see the board.",
+    "SquadForge:Board:007": "Choose a city to see open listings.",
+    "SquadForge:Board:008": "The head coach has decided on this application; it can no longer be changed.",
+
     "Setting:SquadForge.Team.MaxSquadSize": "Maximum squad size",
     "Setting:SquadForge.Team.MaxCoachedTeamsPerUser": "Maximum number of teams a user can coach",
     "Setting:SquadForge.TeamInvitation.DefaultValidityHours": "Default validity of team invitation links (hours)",
@@ -166,6 +176,11 @@
     "Permission:SquadForge.FeatureSettings": "Feature settings",
     "Permission:SquadForge.FeatureSettings.Default": "View feature settings (admin)",
     "Permission:SquadForge.FeatureSettings.Update": "Switch features on and off (admin)",
+
+    "Permission:SquadForge.Board": "Open board",
+    "Permission:SquadForge.Board.Default": "View the open board and own applications",
+    "Permission:SquadForge.Board.Apply": "Apply to listings",
+    "Permission:SquadForge.Board.Manage": "Publish and close team listings and decide on applications",
 
     "Enum:PlayerPosition.Goalkeeper": "Goalkeeper",
     "Enum:PlayerPosition.RightBack": "Right back",
@@ -237,6 +252,10 @@
     "Enum:PredictionResult.Missed": "Missed",
     "Enum:PredictionResult.CorrectOutcome": "Correct outcome",
     "Enum:PredictionResult.ExactScore": "Exact score",
+
+    "Enum:BoardApplicationStatus.Pending": "Under review",
+    "Enum:BoardApplicationStatus.Accepted": "Accepted",
+    "Enum:BoardApplicationStatus.Rejected": "Rejected",
 
     "Enum:PollQuestionType.SkillRating": "Skill rating",
     "Enum:PollQuestionType.Award": "Award",

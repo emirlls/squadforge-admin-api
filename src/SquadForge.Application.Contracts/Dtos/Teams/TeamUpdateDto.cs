@@ -6,5 +6,6 @@ public record TeamUpdateDto(
     string? Description,
     string? HomeGround,
     string? PrimaryColor,
-    string? SecondaryColor
+    string? SecondaryColor,
+    int? CityCode = null
 ) : ITeamProfileDto;

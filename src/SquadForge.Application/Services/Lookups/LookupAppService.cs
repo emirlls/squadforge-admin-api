@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
+using SquadForge.Cities;
 using SquadForge.Dtos.Lookups;
 using SquadForge.Enums;
 using SquadForge.Extensions;
@@ -35,7 +36,8 @@ public class LookupAppService : SquadForgeAppService, ILookupAppService
             ToLookupItems<SkillAttribute>(),
             ToLookupItems<PreferredFoot>(),
             ToLookupItems<MatchFormat>(),
-            ToLookupItems<MatchAwardType>()
+            ToLookupItems<MatchAwardType>(),
+            CityCatalog.All.Select(c => new CityLookupDto(c.Code, c.Name, c.Latitude, c.Longitude)).ToList()
         ));
     }
 
