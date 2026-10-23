@@ -2,15 +2,21 @@ using System;
 using System.Linq;
 using System.Threading.Tasks;
 using SquadForge.Dtos.Lineups;
+using SquadForge.Dtos.Matches;
 using SquadForge.Dtos.TeamInvitations;
 using SquadForge.Dtos.Teams;
+using SquadForge.Enums;
 using SquadForge.Security;
+using SquadForge.Services.AttendancePolls;
 using SquadForge.Services.Lineups;
 using SquadForge.Services.Matches;
 using SquadForge.Services.Polls;
+using SquadForge.Services.ProfilePhotos;
+using SquadForge.Services.ScorePredictions;
 using SquadForge.Services.Statistics;
 using SquadForge.Services.TeamInvitations;
 using SquadForge.Services.Teams;
+using SquadForge.Settings;
 
 namespace SquadForge;
 
@@ -22,6 +28,14 @@ public abstract class SquadForgeApplicationTestBase : SquadForgeTestBase<SquadFo
     protected IPollAppService PollAppService => GetRequiredService<IPollAppService>();
     protected IMatchAppService MatchAppService => GetRequiredService<IMatchAppService>();
     protected IStatisticsAppService StatisticsAppService => GetRequiredService<IStatisticsAppService>();
+    protected IAttendancePollAppService AttendancePollAppService => GetRequiredService<IAttendancePollAppService>();
+    protected IScorePredictionAppService ScorePredictionAppService => GetRequiredService<IScorePredictionAppService>();
+    protected IProfilePhotoAppService ProfilePhotoAppService => GetRequiredService<IProfilePhotoAppService>();
+
+    protected void SwitchProfilePhotos(bool enabled)
+    {
+        GetRequiredService<InMemorySettingStore>().SetGlobal(SquadForgeSettings.ProfilePhotosEnabled, enabled.ToString().ToLowerInvariant());
+    }
 
     protected static TestUser[] NewPlayers(string prefix, int count)
     {
@@ -51,6 +65,22 @@ public abstract class SquadForgeApplicationTestBase : SquadForgeTestBase<SquadFo
         }
 
         return await AsUserAsync(coach, () => TeamAppService.GetAsync(teamId));
+    }
+
+    /// <summary>Coach A challenges with the home team and coach B accepts with the away team.</summary>
+    protected async Task<MatchDto> ScheduleMatchAsync(TeamDto home, TeamDto away, DateTime? kickoffAt = null)
+    {
+        var match = await AsUserAsync(TestUsers.CoachA, () => MatchAppService.CreateAsync(new MatchCreateDto(
+            home.Id,
+            MatchFormat.FiveASide,
+            kickoffAt,
+            DurationMinutes: 60,
+            new MatchVenueDto("Yıldız Halı Saha", "Kadıköy, İstanbul", 40.99, 29.03),
+            "Krampon değil halı saha ayakkabısı",
+            InvitationValidityHours: null)));
+
+        return await AsUserAsync(TestUsers.CoachB, () =>
+            MatchAppService.AcceptInvitationAsync(match.Invitation!.Token, new MatchInvitationAcceptDto(away.Id)));
     }
 
     /// <summary>A complete lineup: members fill the formation's slots in squad order, the rest sit on the bench.</summary>

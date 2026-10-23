@@ -119,4 +119,32 @@ public static class ExceptionCodes
         private const string AccountPrefix = $"{Prefix}Account:";
         public const string InvalidEmailConfirmationLink = $"{AccountPrefix}001";
     }
+
+    public static class AttendancePoll
+    {
+        private const string AttendancePrefix = $"{Prefix}AttendancePoll:";
+        public const string InvalidStartTime = $"{AttendancePrefix}001";
+        public const string InviteeNotInTeam = $"{AttendancePrefix}002";
+        public const string NotInvited = $"{AttendancePrefix}003";
+        public const string ResponsesClosed = $"{AttendancePrefix}004";
+        public const string MatchNotUpcoming = $"{AttendancePrefix}005";
+        public const string TooManyUpcoming = $"{AttendancePrefix}006";
+    }
+
+    public static class ScorePrediction
+    {
+        private const string PredictionPrefix = $"{Prefix}ScorePrediction:";
+        public const string NotOpenYet = $"{PredictionPrefix}001";
+        public const string Closed = $"{PredictionPrefix}002";
+    }
+
+    public static class ProfilePhoto
+    {
+        private const string PhotoPrefix = $"{Prefix}ProfilePhoto:";
+        public const string Disabled = $"{PhotoPrefix}001";
+        public const string Empty = $"{PhotoPrefix}002";
+        public const string TooLarge = $"{PhotoPrefix}003";
+        public const string UnsupportedFormat = $"{PhotoPrefix}004";
+        public const string NotFound = $"{PhotoPrefix}005";
+    }
 }

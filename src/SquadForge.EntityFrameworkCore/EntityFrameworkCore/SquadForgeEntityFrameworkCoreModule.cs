@@ -1,12 +1,18 @@
 using Microsoft.Extensions.DependencyInjection;
+using SquadForge.Entities.AttendancePolls;
 using SquadForge.Entities.Lineups;
 using SquadForge.Entities.Matches;
 using SquadForge.Entities.Polls;
+using SquadForge.Entities.ProfilePhotos;
+using SquadForge.Entities.ScorePredictions;
 using SquadForge.Entities.TeamInvitations;
 using SquadForge.Entities.Teams;
+using SquadForge.Repositories.AttendancePolls;
 using SquadForge.Repositories.Lineups;
 using SquadForge.Repositories.Matches;
 using SquadForge.Repositories.Polls;
+using SquadForge.Repositories.ProfilePhotos;
+using SquadForge.Repositories.ScorePredictions;
 using SquadForge.Repositories.TeamInvitations;
 using SquadForge.Repositories.Teams;
 using Volo.Abp.EntityFrameworkCore;
@@ -32,6 +38,10 @@ public class SquadForgeEntityFrameworkCoreModule : AbpModule
             options.AddRepository<Poll, EfCorePollRepository>();
             options.AddRepository<PollBallot, EfCorePollBallotRepository>();
             options.AddRepository<Match, EfCoreMatchRepository>();
+            options.AddRepository<AttendancePoll, EfCoreAttendancePollRepository>();
+            options.AddRepository<AttendanceResponse, EfCoreAttendanceResponseRepository>();
+            options.AddRepository<ScorePrediction, EfCoreScorePredictionRepository>();
+            options.AddRepository<ProfilePhoto, EfCoreProfilePhotoRepository>();
         });
     }
 }

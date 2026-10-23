@@ -8,6 +8,7 @@ using SquadForge.Constants;
 using SquadForge.Dtos.TeamInvitations;
 using SquadForge.Dtos.Teams;
 using SquadForge.Entities.TeamInvitations;
+using SquadForge.Entities.Teams;
 using SquadForge.Extensions;
 using SquadForge.Links;
 using SquadForge.Managers.TeamInvitations;
@@ -31,6 +32,7 @@ public class TeamInvitationAppService : SquadForgeAppService, ITeamInvitationApp
     private readonly TeamInvitationMapper _invitationMapper;
     private readonly TeamMapper _teamMapper;
     private readonly ISquadForgeLinkGenerator _linkGenerator;
+    private readonly IProfilePhotoUrlProvider _photoUrlProvider;
 
     public TeamInvitationAppService(
         ITeamRepository teamRepository,
@@ -38,7 +40,8 @@ public class TeamInvitationAppService : SquadForgeAppService, ITeamInvitationApp
         TeamInvitationManager invitationManager,
         TeamInvitationMapper invitationMapper,
         TeamMapper teamMapper,
-        ISquadForgeLinkGenerator linkGenerator
+        ISquadForgeLinkGenerator linkGenerator,
+        IProfilePhotoUrlProvider photoUrlProvider
     )
     {
         _teamRepository = teamRepository;
@@ -47,6 +50,7 @@ public class TeamInvitationAppService : SquadForgeAppService, ITeamInvitationApp
         _invitationMapper = invitationMapper;
         _teamMapper = teamMapper;
         _linkGenerator = linkGenerator;
+        _photoUrlProvider = photoUrlProvider;
     }
 
     [Authorize(TeamInvitationPermissions.Create)]
@@ -151,7 +155,13 @@ public class TeamInvitationAppService : SquadForgeAppService, ITeamInvitationApp
 
         await _invitationRepository.UpdateAsync(invitation, cancellationToken: cancellationToken);
         await _teamRepository.UpdateAsync(team, autoSave: true, cancellationToken);
-        return _teamMapper.ToDto(team);
+        return await ToDtoAsync(team, cancellationToken);
+    }
+
+    private async Task<TeamDto> ToDtoAsync(Team team, CancellationToken cancellationToken)
+    {
+        var photoUrls = await _photoUrlProvider.GetUrlsAsync(team.Members.Select(m => m.UserId), cancellationToken);
+        return _teamMapper.ToDto(team, photoUrls);
     }
 
     private async Task<TeamInvitation> FindInvitationAsync(string token, CancellationToken cancellationToken)

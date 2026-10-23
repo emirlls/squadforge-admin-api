@@ -4,13 +4,16 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using SquadForge.Blobs;
 using SquadForge.EntityFrameworkCore;
+using SquadForge.Settings;
 using Volo.Abp.BackgroundWorkers;
 using Volo.Abp.BlobStoring;
 using Volo.Abp.EntityFrameworkCore;
 using Volo.Abp.EntityFrameworkCore.Sqlite;
 using Volo.Abp.Modularity;
+using Volo.Abp.Settings;
 using Volo.Abp.Timing;
 using Volo.Abp.Uow;
 
@@ -38,6 +41,9 @@ public class SquadForgeApplicationTestModule : AbpModule
         });
 
         context.Services.AddAlwaysDisableUnitOfWorkTransaction();
+
+        context.Services.AddSingleton<InMemorySettingStore>();
+        context.Services.Replace(ServiceDescriptor.Singleton<ISettingStore>(provider => provider.GetRequiredService<InMemorySettingStore>()));
 
         var connection = CreateDatabaseAndGetConnection();
         Configure<AbpDbContextOptions>(options =>

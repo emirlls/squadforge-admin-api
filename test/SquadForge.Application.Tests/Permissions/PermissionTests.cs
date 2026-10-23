@@ -6,6 +6,8 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Localization;
 using Shouldly;
 using SquadForge.Permissions;
+using SquadForge.Permissions.FeatureSettings;
+using SquadForge.Permissions.ProfilePhotos;
 using SquadForge.Permissions.Teams;
 using Volo.Abp.Authorization.Permissions;
 using Volo.Abp.Localization;
@@ -88,10 +90,13 @@ public class PermissionTests : SquadForgeApplicationTestBase
     [Fact]
     public void Players_get_every_permission_except_administration()
     {
+        string[] administration = [TeamPermissions.ViewAll, FeatureSettingPermissions.Default, FeatureSettingPermissions.Update];
+
         var playerPermissions = SquadForgePermissions.GetPlayerPermissions();
 
-        playerPermissions.ShouldNotContain(TeamPermissions.ViewAll);
+        playerPermissions.ShouldNotContain(p => administration.Contains(p));
         playerPermissions.ShouldContain(TeamPermissions.Create);
-        playerPermissions.Count.ShouldBe(SquadForgePermissions.GetAll().Count - 1);
+        playerPermissions.ShouldContain(ProfilePhotoPermissions.Update);
+        playerPermissions.Count.ShouldBe(SquadForgePermissions.GetAll().Count - administration.Length);
     }
 }

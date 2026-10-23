@@ -1,7 +1,10 @@
 using Microsoft.EntityFrameworkCore;
+using SquadForge.Entities.AttendancePolls;
 using SquadForge.Entities.Lineups;
 using SquadForge.Entities.Matches;
 using SquadForge.Entities.Polls;
+using SquadForge.Entities.ProfilePhotos;
+using SquadForge.Entities.ScorePredictions;
 using SquadForge.Entities.TeamInvitations;
 using SquadForge.Entities.Teams;
 using SquadForge.Extensions;
@@ -57,6 +60,10 @@ public class SquadForgeHttpApiHostDbContext :
     public DbSet<Poll> Polls { get; set; } = default!;
     public DbSet<PollBallot> PollBallots { get; set; } = default!;
     public DbSet<Match> Matches { get; set; } = default!;
+    public DbSet<AttendancePoll> AttendancePolls { get; set; } = default!;
+    public DbSet<AttendanceResponse> AttendanceResponses { get; set; } = default!;
+    public DbSet<ScorePrediction> ScorePredictions { get; set; } = default!;
+    public DbSet<ProfilePhoto> ProfilePhotos { get; set; } = default!;
 
     // Identity
     public DbSet<IdentityUser> Users { get; set; } = default!;

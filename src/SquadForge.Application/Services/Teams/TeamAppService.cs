@@ -8,6 +8,7 @@ using SquadForge.Constants;
 using SquadForge.Dtos.Teams;
 using SquadForge.Entities.Teams;
 using SquadForge.Extensions;
+using SquadForge.Links;
 using SquadForge.Managers.Teams;
 using SquadForge.Permissions.Teams;
 using SquadForge.Profiles.Teams;
@@ -26,18 +27,21 @@ public class TeamAppService : SquadForgeAppService, ITeamAppService
     private readonly TeamManager _teamManager;
     private readonly TeamLogoManager _teamLogoManager;
     private readonly TeamMapper _teamMapper;
+    private readonly IProfilePhotoUrlProvider _photoUrlProvider;
 
     public TeamAppService(
         ITeamRepository teamRepository,
         TeamManager teamManager,
         TeamLogoManager teamLogoManager,
-        TeamMapper teamMapper
+        TeamMapper teamMapper,
+        IProfilePhotoUrlProvider photoUrlProvider
     )
     {
         _teamRepository = teamRepository;
         _teamManager = teamManager;
         _teamLogoManager = teamLogoManager;
         _teamMapper = teamMapper;
+        _photoUrlProvider = photoUrlProvider;
     }
 
     [Authorize(TeamPermissions.Create)]
@@ -52,7 +56,7 @@ public class TeamAppService : SquadForgeAppService, ITeamAppService
         team.UpdateProfile(input.Name, input.ShortName, input.Description, input.HomeGround, input.PrimaryColor, input.SecondaryColor);
 
         await _teamRepository.InsertAsync(team, autoSave: true, cancellationToken);
-        return _teamMapper.ToDto(team);
+        return await ToDtoAsync(team, cancellationToken);
     }
 
     [Authorize(TeamPermissions.Default)]
@@ -60,7 +64,7 @@ public class TeamAppService : SquadForgeAppService, ITeamAppService
     {
         var team = await GetTeamAsync(id, cancellationToken);
         team.EnsureIsMember(CurrentUser.GetId());
-        return _teamMapper.ToDto(team);
+        return await ToDtoAsync(team, cancellationToken);
     }
 
     [Authorize(TeamPermissions.Default)]
@@ -105,7 +109,7 @@ public class TeamAppService : SquadForgeAppService, ITeamAppService
         team.UpdateProfile(input.Name, input.ShortName, input.Description, input.HomeGround, input.PrimaryColor, input.SecondaryColor);
 
         await _teamRepository.UpdateAsync(team, autoSave: true, cancellationToken);
-        return _teamMapper.ToDto(team);
+        return await ToDtoAsync(team, cancellationToken);
     }
 
     [Authorize(TeamPermissions.Delete)]
@@ -132,7 +136,7 @@ public class TeamAppService : SquadForgeAppService, ITeamAppService
         }
 
         await _teamRepository.UpdateAsync(team, autoSave: true, cancellationToken);
-        return _teamMapper.ToDto(team);
+        return await ToDtoAsync(team, cancellationToken);
     }
 
     [Authorize(TeamPermissions.Update)]
@@ -183,7 +187,10 @@ public class TeamAppService : SquadForgeAppService, ITeamAppService
         );
 
         await _teamRepository.UpdateAsync(team, autoSave: true, cancellationToken);
-        return _teamMapper.ToMemberDto(team.GetMember(memberId));
+
+        var member = team.GetMember(memberId);
+        var photoUrls = await _photoUrlProvider.GetUrlsAsync([member.UserId], cancellationToken);
+        return _teamMapper.ToMemberDto(member, photoUrls.GetValueOrDefault(member.UserId));
     }
 
     [Authorize(TeamPermissions.ManageMembers)]
@@ -212,7 +219,13 @@ public class TeamAppService : SquadForgeAppService, ITeamAppService
 
         await _teamManager.TransferHeadCoachAsync(team, CurrentUser.GetId(), memberId, cancellationToken);
         await _teamRepository.UpdateAsync(team, autoSave: true, cancellationToken);
-        return _teamMapper.ToDto(team);
+        return await ToDtoAsync(team, cancellationToken);
+    }
+
+    private async Task<TeamDto> ToDtoAsync(Team team, CancellationToken cancellationToken)
+    {
+        var photoUrls = await _photoUrlProvider.GetUrlsAsync(team.Members.Select(m => m.UserId), cancellationToken);
+        return _teamMapper.ToDto(team, photoUrls);
     }
 
     private Task<Team> GetTeamAsync(Guid id, CancellationToken cancellationToken)
