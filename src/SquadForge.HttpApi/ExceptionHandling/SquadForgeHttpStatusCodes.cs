@@ -76,6 +76,9 @@ public static class SquadForgeHttpStatusCodes
         [ExceptionCodes.AttendancePoll.TooManyUpcoming] = HttpStatusCode.Conflict,
         [ExceptionCodes.Board.TooManyOpen] = HttpStatusCode.Conflict,
 
+        // The bot check could not be done right now; the visitor may simply retry.
+        [ExceptionCodes.Captcha.Unavailable] = HttpStatusCode.ServiceUnavailable,
+
         [ExceptionCodes.TeamLogo.TooLarge] = HttpStatusCode.RequestEntityTooLarge,
         [ExceptionCodes.ProfilePhoto.TooLarge] = HttpStatusCode.RequestEntityTooLarge
     };

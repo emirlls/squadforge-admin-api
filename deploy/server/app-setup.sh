@@ -105,6 +105,7 @@ install -m 755 "$HERE/backup.sh" /usr/local/sbin/squadforge-backup
 install -m 755 "$HERE/bootstrap.sh" /usr/local/sbin/squadforge-bootstrap
 install -m 755 "$HERE/rotate-secrets.sh" /usr/local/sbin/squadforge-rotate-secrets
 install -m 755 "$HERE/smtp-setup.sh" /usr/local/sbin/squadforge-smtp
+install -m 755 "$HERE/turnstile-setup.sh" /usr/local/sbin/squadforge-turnstile
 cat > /etc/cron.d/squadforge <<'EOF'
 # Daily database and logo backup; weekly refresh of Cloudflare's address ranges (firewall + real client IP).
 SHELL=/bin/bash
@@ -132,4 +133,4 @@ systemctl enable --now nginx >/dev/null
 systemctl reload nginx
 
 log "Done"
-echo "Next: deploy.sh api && deploy.sh web. E-mail: sudo squadforge-smtp (interactive)."
+echo "Next: deploy.sh api && deploy.sh web. E-mail: sudo squadforge-smtp; bot check: sudo squadforge-turnstile (both interactive)."

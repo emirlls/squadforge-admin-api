@@ -379,6 +379,15 @@ E-posta (SMTP) ayarlarını sorarak değiştirir ve API'yi yeniden başlatır. R
 kullanılır; anahtar yazılırken ekranda görünmez.
 
 ```bash
+ssh -t -p 25416 -i ~/.ssh/squadforge_vulut_ed25519 sfadmin@104.249.19.44 "sudo squadforge-turnstile"
+```
+Kayıt, doğrulama maili ve "şifremi unuttum" formlarındaki robot doğrulamasının (Cloudflare Turnstile) anahtarlarını
+sorar ve API'yi yeniden başlatır. Anahtarları Cloudflare panelinde **Turnstile → Add widget** ile
+`squadforge.com.tr` için oluşturduğun widget'tan al (mod: Managed). Secret key yazılırken ekranda görünmez; iki
+anahtar da boşsa doğrulama kapalıdır. Kayıt olup 7 gün içinde e-postasını doğrulamayan, hiç giriş yapmamış ve
+hiçbir takıma girmemiş hesaplar API tarafından 6 saatte bir kendiliğinden silinir.
+
+```bash
 bash deploy/deploy.sh rotate-secrets
 ```
 Veritabanı, Redis ve RabbitMQ parolalarını, şifreleme anahtarını ve giriş token'larını imzalayan sertifikayı
@@ -432,6 +441,10 @@ dokunmaz.
 **Sunucuya saldırı var (çok sayıda istek):** Cloudflare panelinde squadforge.com.tr için **Under Attack Mode**'u
 aç (Overview sayfasındaki hızlı ayarlarda ya da Security bölümünde). Ziyaretçiler birkaç saniyelik bir kontrolden
 geçer, saldırı Cloudflare'de durur. Sakinleşince kapat.
+
+**Kayıt ya da şifre sıfırlama "robot doğrulaması" hatası veriyor:** `sudo docker logs --since 1h squadforge-api-1
+2>&1 | grep -i turnstile` ile nedenine bak. "could not be reached" Cloudflare'e ulaşılamadığını, "refused" token'ın
+reddedildiğini gösterir; anahtarlar yanlışsa `sudo squadforge-turnstile` ile yeniden gir.
 
 **E-postalar gitmiyor:** `sudo docker logs --since 1h squadforge-api-1 2>&1 | grep -iE "smtp|mail"` ile hataya bak,
 Resend panelinde Emails sayfasından gönderim kayıtlarını kontrol et. SMTP bilgilerini `sudo squadforge-smtp` ile

@@ -21,6 +21,7 @@ interface only, for SSH tunnels (commands in [SUNUCU-REHBERI.md](SUNUCU-REHBERI.
 | `server/cloudflare-sync.sh` | weekly: ufw rules and nginx real-IP list from cloudflare.com/ips |
 | `server/backup.sh` | daily 03:30: `pg_dump` + logos into `/opt/squadforge/backups` (7 daily, 4 weekly) |
 | `server/smtp-setup.sh` | interactive SMTP settings (`sudo squadforge-smtp`), restarts the API |
+| `server/turnstile-setup.sh` | interactive Cloudflare Turnstile keys (`sudo squadforge-turnstile`), restarts the API |
 | `server/rotate-secrets.sh` | new database/Redis/RabbitMQ passwords, passphrase and token-signing certificate, applied to the running stack |
 | `server/nginx/` | site, TLS, proxy and security-header snippets |
 | `docker-compose.prod.yml` | the stack, installed as `/opt/squadforge/compose.yml` |
@@ -45,6 +46,10 @@ interface only, for SSH tunnels (commands in [SUNUCU-REHBERI.md](SUNUCU-REHBERI.
   is rolled back to the previous tag automatically.
 - E-mail (password reset): `ssh -t -p PORT sfadmin@SERVER "sudo squadforge-smtp"` asks for the SMTP settings
   (defaults for Resend; the key is not echoed), writes them to `/opt/squadforge/.env` and restarts the API.
+- Bot check (sign-up, confirmation mail, forgot password): create a Turnstile widget for `squadforge.com.tr` in the
+  Cloudflare dashboard (mode "Managed"), then `ssh -t -p PORT sfadmin@SERVER "sudo squadforge-turnstile"` asks for
+  its site key and secret key. Without keys the check is off. Sign-ups not confirmed within 7 days that never signed
+  in and joined no team are deleted automatically (`SquadForge__UnconfirmedUsers__*` to tune).
 - Logs: `sudo docker compose -f /opt/squadforge/compose.yml --env-file /opt/squadforge/.env logs -f api`;
   nginx logs are in `/var/log/nginx/squadforge-*.log` (paths only, never query strings).
 - The token-signing certificate (`/opt/squadforge/secrets/openiddict.pfx`) expires two years after it was made.

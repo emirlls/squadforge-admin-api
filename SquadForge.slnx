@@ -15,5 +15,6 @@
     <Project Path="test/SquadForge.TestBase/SquadForge.TestBase.csproj" />
     <Project Path="test/SquadForge.Domain.Tests/SquadForge.Domain.Tests.csproj" />
     <Project Path="test/SquadForge.Application.Tests/SquadForge.Application.Tests.csproj" />
+    <Project Path="test/SquadForge.HttpApi.Host.Tests/SquadForge.HttpApi.Host.Tests.csproj" />
   </Folder>
 </Solution>

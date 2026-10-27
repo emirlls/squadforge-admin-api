@@ -119,6 +119,8 @@
 
     "Setting:SquadForge.Profile.PhotosEnabled": "Kullanıcılar profil fotoğrafı yükleyebilir ve kadro kartlarında gösterilir",
 
+    "Setting:SquadForge.Captcha.TurnstileSiteKey": "Cloudflare Turnstile site anahtarı (kayıt ve hesap maili formlarındaki robot doğrulaması)",
+
     "FormerPlayer": "Eski oyuncu",
 
     "Permission:SquadForge.Teams": "Takımlar",
@@ -281,6 +283,9 @@
     "Email:PasswordReset:Validity": "Bu bağlantı {0} saat geçerlidir ve yalnızca bir kez kullanılabilir.",
     "Email:PasswordReset:NotYou": "Bu talebi sen yapmadıysan bu e-postayı yok sayabilirsin; şifren değişmeyecek.",
     "SquadForge:Account:001": "Bu doğrulama bağlantısı geçersiz ya da süresi dolmuş. Yeni bir bağlantı iste.",
+
+    "SquadForge:Captcha:001": "Robot olmadığını doğrulayamadık. Doğrulamayı tamamlayıp tekrar dene.",
+    "SquadForge:Captcha:002": "Doğrulama servisine şu an ulaşılamıyor. Birkaç dakika sonra tekrar dene.",
     "Email:EmailConfirmation:Subject": "SquadForge e-posta adresini doğrula",
     "Email:EmailConfirmation:Title": "E-postanı doğrula",
     "Email:EmailConfirmation:Body": "SquadForge hesabını kullanabilmen için bu e-posta adresinin sana ait olduğunu doğrulaman gerekiyor. Aşağıdaki butona tıkla.",

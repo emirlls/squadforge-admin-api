@@ -120,6 +120,13 @@ public static class ExceptionCodes
         public const string InvalidEmailConfirmationLink = $"{AccountPrefix}001";
     }
 
+    public static class Captcha
+    {
+        private const string CaptchaPrefix = $"{Prefix}Captcha:";
+        public const string Failed = $"{CaptchaPrefix}001";
+        public const string Unavailable = $"{CaptchaPrefix}002";
+    }
+
     public static class AttendancePoll
     {
         private const string AttendancePrefix = $"{Prefix}AttendancePoll:";

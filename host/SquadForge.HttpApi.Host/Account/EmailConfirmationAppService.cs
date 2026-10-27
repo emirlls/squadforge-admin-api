@@ -1,6 +1,7 @@
 using System;
 using System.ComponentModel.DataAnnotations;
 using System.Threading.Tasks;
+using SquadForge.Captcha;
 using SquadForge.Constants;
 using SquadForge.Emailing;
 using Volo.Abp;
@@ -52,15 +53,18 @@ public class EmailConfirmationAppService : ApplicationService, IEmailConfirmatio
     private readonly IdentityUserManager _userManager;
     private readonly SquadForgeAccountEmailer _accountEmailer;
     private readonly MailSendLimiter _mailSendLimiter;
+    private readonly ICaptchaVerifier _captchaVerifier;
 
     public EmailConfirmationAppService(
         IdentityUserManager userManager,
         SquadForgeAccountEmailer accountEmailer,
-        MailSendLimiter mailSendLimiter)
+        MailSendLimiter mailSendLimiter,
+        ICaptchaVerifier captchaVerifier)
     {
         _userManager = userManager;
         _accountEmailer = accountEmailer;
         _mailSendLimiter = mailSendLimiter;
+        _captchaVerifier = captchaVerifier;
     }
 
     /// <summary>
@@ -69,6 +73,8 @@ public class EmailConfirmationAppService : ApplicationService, IEmailConfirmatio
     /// </summary>
     public virtual async Task SendAsync(SendEmailConfirmationDto input)
     {
+        await _captchaVerifier.EnsureHumanAsync(CaptchaConstants.Actions.EmailConfirmation);
+
         var user = await _userManager.FindByEmailAsync(input.UserNameOrEmail)
                    ?? await _userManager.FindByNameAsync(input.UserNameOrEmail);
         if (user is null || user.EmailConfirmed || !await _mailSendLimiter.TryAcquireAsync(EmailConfirmationMail, user.Id))
