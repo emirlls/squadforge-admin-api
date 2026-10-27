@@ -92,6 +92,9 @@ services:
       Settings__Abp.Mailing.Smtp.Password: ${SMTP_PASSWORD:-}
       Settings__Abp.Mailing.Smtp.EnableSsl: "true"
       Settings__Abp.Mailing.Smtp.UseDefaultCredentials: "false"
+      # Cloudflare Turnstile on sign-up and the account mails; empty keys leave the check off (squadforge-turnstile).
+      Captcha__Turnstile__SecretKey: ${TURNSTILE_SECRET_KEY:-}
+      Settings__SquadForge.Captcha.TurnstileSiteKey: ${TURNSTILE_SITE_KEY:-}
     volumes:
       - ./secrets/openiddict.pfx:/app/certs/openiddict.pfx:ro
       - ./data/blobs:/app/blobs

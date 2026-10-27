@@ -18,6 +18,7 @@ using Microsoft.OpenApi;
 using OpenIddict.Server.AspNetCore;
 using OpenIddict.Validation.AspNetCore;
 using SquadForge.Account;
+using SquadForge.Captcha;
 using SquadForge.Emailing;
 using SquadForge.EntityFrameworkCore;
 using SquadForge.HealthChecks;
@@ -29,6 +30,7 @@ using Volo.Abp.Application.Dtos;
 using Volo.Abp.AspNetCore.Auditing;
 using Volo.Abp.AspNetCore.Serilog;
 using Volo.Abp.Autofac;
+using Volo.Abp.BackgroundWorkers;
 using Volo.Abp.BlobStoring;
 using Volo.Abp.BlobStoring.FileSystem;
 using Volo.Abp.BlobStoring.Minio;
@@ -167,6 +169,7 @@ public class SquadForgeHttpApiHostModule : AbpModule
         ConfigureCors(context, configuration);
         ConfigureAuditing();
         ConfigureEmailing(context, configuration);
+        ConfigureAbuseProtection(context, configuration);
         ConfigureHealthChecks(context);
     }
 
@@ -390,6 +393,18 @@ public class SquadForgeHttpApiHostModule : AbpModule
 #endif
     }
 
+    /// <summary>
+    /// Registering and the mails anyone can trigger pass Cloudflare Turnstile first (Captcha:Turnstile; off without a
+    /// secret key). Sign-ups that are never confirmed are removed after a while (SquadForge:UnconfirmedUsers).
+    /// </summary>
+    private void ConfigureAbuseProtection(ServiceConfigurationContext context, IConfiguration configuration)
+    {
+        Configure<TurnstileOptions>(configuration.GetSection("Captcha:Turnstile"));
+        context.Services.AddHttpClient(TurnstileCaptchaVerifier.HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(10));
+
+        Configure<UnconfirmedUserCleanupOptions>(configuration.GetSection("SquadForge:UnconfirmedUsers"));
+    }
+
     /// <summary><c>/health</c> for the container health check and uptime monitoring: database and Redis.</summary>
     private static void ConfigureHealthChecks(ServiceConfigurationContext context)
     {
@@ -446,5 +461,10 @@ public class SquadForgeHttpApiHostModule : AbpModule
         app.UseAuditing();
         app.UseAbpSerilogEnrichers();
         app.UseConfiguredEndpoints(endpoints => endpoints.MapHealthChecks("/health"));
+    }
+
+    public override async Task OnPostApplicationInitializationAsync(ApplicationInitializationContext context)
+    {
+        await context.AddBackgroundWorkerAsync<UnconfirmedUserCleanupWorker>();
     }
 }

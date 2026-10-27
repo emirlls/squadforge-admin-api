@@ -119,6 +119,8 @@
 
     "Setting:SquadForge.Profile.PhotosEnabled": "Users can upload a profile photo that shows on the squad cards",
 
+    "Setting:SquadForge.Captcha.TurnstileSiteKey": "Cloudflare Turnstile site key (bot check on the sign-up and account mail forms)",
+
     "FormerPlayer": "Former player",
 
     "Permission:SquadForge.Teams": "Teams",
@@ -281,6 +283,9 @@
     "Email:PasswordReset:Validity": "This link is valid for {0} hours and can be used only once.",
     "Email:PasswordReset:NotYou": "If you did not ask for this, you can ignore this e-mail; your password will not change.",
     "SquadForge:Account:001": "This confirmation link is invalid or has expired. Request a new one.",
+
+    "SquadForge:Captcha:001": "We could not verify that you are not a robot. Complete the check and try again.",
+    "SquadForge:Captcha:002": "The verification service cannot be reached right now. Try again in a few minutes.",
     "Email:EmailConfirmation:Subject": "Confirm your SquadForge e-mail address",
     "Email:EmailConfirmation:Title": "Confirm your e-mail",
     "Email:EmailConfirmation:Body": "To use your SquadForge account, confirm that this e-mail address belongs to you. Click the button below.",
