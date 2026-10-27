@@ -50,6 +50,10 @@ interface only, for SSH tunnels (commands in [SUNUCU-REHBERI.md](SUNUCU-REHBERI.
   Cloudflare dashboard (mode "Managed"), then `ssh -t -p PORT sfadmin@SERVER "sudo squadforge-turnstile"` asks for
   its site key and secret key. Without keys the check is off. Sign-ups not confirmed within 7 days that never signed
   in and joined no team are deleted automatically (`SquadForge__UnconfirmedUsers__*` to tune).
+- Cloudflare features that add scripts to the page (Web Analytics, Bot Fight Mode's JavaScript detections) are
+  allowed by the CSP in `server/nginx/squadforge-web-headers.conf`. Bot Fight Mode's inline script gets the nonce
+  nginx puts in every response's CSP, so `index.html` is served `no-store`. Another such feature (Zaraz, ...) needs
+  its origin added there, then `deploy.sh setup`.
 - Logs: `sudo docker compose -f /opt/squadforge/compose.yml --env-file /opt/squadforge/.env logs -f api`;
   nginx logs are in `/var/log/nginx/squadforge-*.log` (paths only, never query strings).
 - The token-signing certificate (`/opt/squadforge/secrets/openiddict.pfx`) expires two years after it was made.

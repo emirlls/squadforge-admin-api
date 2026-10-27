@@ -446,6 +446,13 @@ geçer, saldırı Cloudflare'de durur. Sakinleşince kapat.
 2>&1 | grep -i turnstile` ile nedenine bak. "could not be reached" Cloudflare'e ulaşılamadığını, "refused" token'ın
 reddedildiğini gösterir; anahtarlar yanlışsa `sudo squadforge-turnstile` ile yeniden gir.
 
+**Tarayıcı konsolunda "Content Security Policy" hatası var:** Sitenin güvenlik başlığı yalnızca uygulamanın kendi
+dosyalarına ve Cloudflare'in Turnstile, Web Analytics ve Bot Fight Mode betiklerine izin verir
+(`deploy/server/nginx/squadforge-web-headers.conf`). Cloudflare panelinde sayfaya betik ekleyen başka bir özellik
+açarsan (ör. Zaraz) onun adresini bu dosyaya ekleyip `bash deploy/deploy.sh setup` ile dağıt. Bot Fight Mode'un
+sayfaya eklediği betik her yanıtta değişen bir anahtarla (nonce) çalışır; bu yüzden ana sayfa (`index.html`)
+tarayıcıda saklanmaz.
+
 **E-postalar gitmiyor:** `sudo docker logs --since 1h squadforge-api-1 2>&1 | grep -iE "smtp|mail"` ile hataya bak,
 Resend panelinde Emails sayfasından gönderim kayıtlarını kontrol et. SMTP bilgilerini `sudo squadforge-smtp` ile
 yeniden gir.
