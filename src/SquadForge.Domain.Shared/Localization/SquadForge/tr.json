@@ -286,6 +286,10 @@
 
     "SquadForge:Captcha:001": "Robot olmadığını doğrulayamadık. Doğrulamayı tamamlayıp tekrar dene.",
     "SquadForge:Captcha:002": "Doğrulama servisine şu an ulaşılamıyor. Birkaç dakika sonra tekrar dene.",
+    "LinkPreview:TeamInvitation:Title": "{0} seni takıma çağırıyor",
+    "LinkPreview:TeamInvitation:Description": "{0}, seni SquadForge’da {1} kadrosuna davet ediyor. Kadroda şu an {2} oyuncu var.",
+    "LinkPreview:Default:Title": "SquadForge · Halı sahanın teknik direktörü",
+    "LinkPreview:Default:Description": "Katılım anketi, sürükle-bırak diziliş, takım arkadaşlarının oylarıyla oyuncu kartları ve skor tahmini: halı saha takımın tek yerde.",
     "Email:EmailConfirmation:Subject": "SquadForge e-posta adresini doğrula",
     "Email:EmailConfirmation:Title": "E-postanı doğrula",
     "Email:EmailConfirmation:Body": "SquadForge hesabını kullanabilmen için bu e-posta adresinin sana ait olduğunu doğrulaman gerekiyor. Aşağıdaki butona tıkla.",
