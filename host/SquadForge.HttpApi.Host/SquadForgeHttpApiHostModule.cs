@@ -22,6 +22,7 @@ using SquadForge.Captcha;
 using SquadForge.Emailing;
 using SquadForge.EntityFrameworkCore;
 using SquadForge.HealthChecks;
+using SquadForge.LinkPreviews;
 using SquadForge.MultiTenancy;
 using StackExchange.Redis;
 using Volo.Abp;
@@ -349,9 +350,9 @@ public class SquadForgeHttpApiHostModule : AbpModule
     }
 
     /// <summary>
-    /// Invitation links carry their secret token in the URL path, and the password-reset and e-mail confirmation
-    /// requests carry theirs in the body. Audit entries are written to the log (there is no audit store), so these
-    /// requests are left out rather than copying working links into log files.
+    /// Invitation links (and their link previews) carry their secret token in the URL path, and the password-reset and
+    /// e-mail confirmation requests carry theirs in the body. Audit entries are written to the log (there is no audit
+    /// store), so these requests are left out rather than copying working links into log files.
     /// </summary>
     private void ConfigureAuditing()
     {
@@ -362,6 +363,7 @@ public class SquadForgeHttpApiHostModule : AbpModule
             options.IgnoredUrls.Add("/api/account/verify-password-reset-token");
             options.IgnoredUrls.Add("/api/account/reset-password");
             options.IgnoredUrls.Add("/api/account/confirm-email");
+            options.IgnoredUrls.Add($"/{LinkPreviewController.RoutePrefix}");
         });
     }
 

@@ -50,6 +50,9 @@ interface only, for SSH tunnels (commands in [SUNUCU-REHBERI.md](SUNUCU-REHBERI.
   Cloudflare dashboard (mode "Managed"), then `ssh -t -p PORT sfadmin@SERVER "sudo squadforge-turnstile"` asks for
   its site key and secret key. Without keys the check is off. Sign-ups not confirmed within 7 days that never signed
   in and joined no team are deleted automatically (`SquadForge__UnconfirmedUsers__*` to tune).
+- Link previews: messaging apps' crawlers (WhatsApp, Telegram, ...) opening a team invitation link `/join/team/...`
+  get the API's Open Graph page (`/link-previews/team-invitations/...`: team name, inviter, logo) instead of the web
+  client; nginx tells them apart by user agent (`$sf_link_preview_crawler` in `server/nginx/squadforge.conf`).
 - Cloudflare features that add scripts to the page (Web Analytics, Bot Fight Mode's JavaScript detections) are
   allowed by the CSP in `server/nginx/squadforge-web-headers.conf`. Bot Fight Mode's inline script gets the nonce
   nginx puts in every response's CSP, so `index.html` is served `no-store`. Another such feature (Zaraz, ...) needs

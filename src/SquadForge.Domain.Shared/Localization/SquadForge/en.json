@@ -286,6 +286,10 @@
 
     "SquadForge:Captcha:001": "We could not verify that you are not a robot. Complete the check and try again.",
     "SquadForge:Captcha:002": "The verification service cannot be reached right now. Try again in a few minutes.",
+    "LinkPreview:TeamInvitation:Title": "{0} is calling you up",
+    "LinkPreview:TeamInvitation:Description": "{0} is inviting you to the {1} squad on SquadForge. The squad has {2} players.",
+    "LinkPreview:Default:Title": "SquadForge · The coach of your weekly game",
+    "LinkPreview:Default:Description": "Attendance polls, a drag-and-drop lineup, player cards shaped by your teammates’ votes and score predictions: your weekly game in one place.",
     "Email:EmailConfirmation:Subject": "Confirm your SquadForge e-mail address",
     "Email:EmailConfirmation:Title": "Confirm your e-mail",
     "Email:EmailConfirmation:Body": "To use your SquadForge account, confirm that this e-mail address belongs to you. Click the button below.",
